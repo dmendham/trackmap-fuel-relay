@@ -1,0 +1,44 @@
+name: Fuel price relay
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly; GitHub may start it a few minutes late
+  workflow_dispatch:        # "Run workflow" button for a manual run
+
+permissions:
+  contents: write   # only for the monthly keep-alive commit below
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fuel-relay
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch prices
+        env:
+          FUELCHECK_KEY: ${{ secrets.FUELCHECK_KEY }}
+          FUELCHECK_SECRET: ${{ secrets.FUELCHECK_SECRET }}
+        run: python3 relay/fuel_relay.py site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+      # GitHub pauses scheduled jobs in repositories with no commits for 60 days.
+      # A tiny commit on the 1st of each month keeps the hourly runs going.
+      - name: Monthly keep-alive
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d%H)" = "0100" ]; then
+            date -u +%Y-%m-%dT%H:%MZ > relay/keepalive.txt
+            git config user.name "fuel-relay"
+            git config user.email "fuel-relay@users.noreply.github.com"
+            git add relay/keepalive.txt && git commit -m "Keep-alive" && git push
+          fi
