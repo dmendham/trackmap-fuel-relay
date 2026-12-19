@@ -1,0 +1,150 @@
+// TrackMap fuel price relay, as a Cloudflare Worker.
+//
+// Hourly (cron): fetch NSW, ACT and Tasmanian prices from NSW FuelCheck and store them in
+// KV, split into 4-degree cells so a request only touches the cells near the person.
+// GET  /v1/fuel?lat=..&lon=..  prices within about 500 km; needs the app key header.
+// POST /v1/hello {"new":bool}  counts one active user for this month (no ID kept), so we
+//                              can report monthly active/new/returning users by region,
+//                              as some state schemes (e.g. South Australia) require.
+// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY. Bindings: FUEL (KV), USAGE (D1).
+
+const API = "https://api.onegov.nsw.gov.au";
+const STATES = ["NSW", "TAS"];
+const CELL = 4;            // degrees
+const RADIUS_KM = 500;
+const ATTRIBUTION = "Fuel prices: FuelCheck, NSW Government (NSW, ACT and Tasmania)";
+
+export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(refresh(env));
+  },
+
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.headers.get("X-TrackMap-Key") !== env.APP_KEY || !env.APP_KEY) {
+      return json({ error: "unauthorised" }, 401);
+    }
+    if (url.pathname === "/v1/fuel" && request.method === "GET") return fuel(url, env);
+    if (url.pathname === "/v1/hello" && request.method === "POST") return hello(request, env);
+    return json({ error: "not found" }, 404);
+  },
+};
+
+// MARK: Prices for an area
+
+async function fuel(url, env) {
+  const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return json({ error: "lat and lon needed" }, 400);
+  }
+  let meta = await env.FUEL.get("meta", { type: "json", cacheTtl: 300 });
+  if (!meta) {  // first request after deploying, before the first hourly run
+    await refresh(env);
+    meta = await env.FUEL.get("meta", { type: "json" });
+    if (!meta) return json({ error: "no prices yet" }, 503);
+  }
+  const dLat = RADIUS_KM / 111, dLon = RADIUS_KM / (111 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+  const wanted = meta.cells.filter(k => {
+    const [, a, b] = k.split(":").map(Number);
+    return a * CELL <= lat + dLat && (a + 1) * CELL >= lat - dLat &&
+           b * CELL <= lon + dLon && (b + 1) * CELL >= lon - dLon;
+  });
+  // Cells are stored as JSON arrays of stations; join them without parsing.
+  const parts = await Promise.all(wanted.map(k => env.FUEL.get(k, { cacheTtl: 300 })));
+  const body = parts.filter(Boolean).map(p => p.slice(1, -1)).filter(p => p.length).join(",");
+  return new Response(
+    `{"generated":${JSON.stringify(meta.generated)},"attribution":${JSON.stringify(meta.attribution)},"stations":[${body}]}`,
+    { headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=300" } });
+}
+
+// MARK: Usage counts
+
+async function hello(request, env) {
+  let isNew = false;
+  try { isNew = (await request.json()).new === true; } catch {}
+  const cf = request.cf || {};
+  const month = new Date().toISOString().slice(0, 7);
+  // Region and city come from Cloudflare's reading of the IP address; the address itself
+  // isn't stored, and nothing identifies the person or device.
+  await env.USAGE.prepare(
+    `INSERT INTO usage (month, kind, country, region, city, n) VALUES (?, ?, ?, ?, ?, 1)
+     ON CONFLICT (month, kind, country, region, city) DO UPDATE SET n = n + 1`)
+    .bind(month, isNew ? "new" : "returning", cf.country || "", cf.region || "", cf.city || "")
+    .run();
+  return json({ ok: true });
+}
+
+// MARK: Hourly fetch
+
+async function refresh(env) {
+  const token = await accessToken(env);
+  const stations = [];
+  for (const state of STATES) {
+    const d = await get(`${API}/FuelPriceCheck/v2/fuel/prices?states=${state}`, {
+      apikey: env.FUELCHECK_KEY, Authorization: "Bearer " + token,
+      "Content-Type": "application/json; charset=utf-8",
+      transactionid: crypto.randomUUID(), requesttimestamp: fuelCheckStamp(),
+    });
+    const prices = {}, updated = {};
+    for (const p of d.prices || []) {
+      if (!p.price || p.price <= 0) continue;
+      const code = String(p.stationcode);
+      (prices[code] ||= {})[p.fueltype] = p.price;
+      if (p.lastupdated) (updated[code] ||= {})[p.fueltype] = p.lastupdated;
+    }
+    for (const s of d.stations || []) {
+      const loc = s.location || {}, code = String(s.code);
+      if (!loc.latitude || !loc.longitude || !prices[code]) continue;
+      stations.push({
+        name: s.name || "Service station", brand: s.brand || "", address: s.address || "",
+        state: s.state || state, latitude: round6(loc.latitude), longitude: round6(loc.longitude),
+        prices: prices[code], updated: updated[code] || {},
+      });
+    }
+  }
+  if (stations.length < 1000) throw new Error(`Only ${stations.length} stations; keeping the last good copy`);
+
+  const cells = {};
+  for (const s of stations) {
+    const k = `cell:${Math.floor(s.latitude / CELL)}:${Math.floor(s.longitude / CELL)}`;
+    (cells[k] ||= []).push(s);
+  }
+  for (const [k, list] of Object.entries(cells)) await env.FUEL.put(k, JSON.stringify(list));
+  const old = await env.FUEL.get("meta", { type: "json" });
+  for (const k of old?.cells || []) if (!cells[k]) await env.FUEL.delete(k);
+  await env.FUEL.put("meta", JSON.stringify({
+    generated: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    attribution: ATTRIBUTION, cells: Object.keys(cells), count: stations.length,
+  }));
+  console.log(`Stored ${stations.length} stations in ${Object.keys(cells).length} cells`);
+}
+
+// FuelCheck tokens last about 12 hours; keep one in KV so each run makes 2 calls, not 3
+// (the API allows 2,500 a month).
+async function accessToken(env) {
+  const saved = await env.FUEL.get("token", { type: "json" });
+  if (saved && saved.expires > Date.now() + 10 * 60 * 1000) return saved.value;
+  const basic = btoa(`${env.FUELCHECK_KEY}:${env.FUELCHECK_SECRET}`);
+  const d = await get(`${API}/oauth/client_credential/accesstoken?grant_type=client_credentials`,
+                      { Authorization: "Basic " + basic });
+  const life = Number(d.expires_in) || 3600;
+  await env.FUEL.put("token", JSON.stringify({ value: d.access_token, expires: Date.now() + life * 1000 }));
+  return d.access_token;
+}
+
+async function get(url, headers) {
+  const r = await fetch(url, { headers: { "User-Agent": "TrackMap-fuel-relay/2.0", ...headers } });
+  if (!r.ok) throw new Error(`${url.split("?")[0]} said ${r.status}`);
+  return r.json();
+}
+
+function fuelCheckStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const h = d.getUTCHours() % 12 || 12;
+  return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ` +
+         `${p(h)}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} ${d.getUTCHours() < 12 ? "AM" : "PM"}`;
+}
+
+const round6 = x => Math.round(x * 1e6) / 1e6;
+const json = (o, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });

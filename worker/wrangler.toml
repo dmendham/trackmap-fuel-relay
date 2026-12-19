@@ -1,0 +1,17 @@
+name = "trackmap-fuel"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["17 * * * *"]
+
+# Filled in by setup.sh after `wrangler login`.
+[[kv_namespaces]]
+binding = "FUEL"
+id = "REPLACE_WITH_KV_ID"
+
+[[d1_databases]]
+binding = "USAGE"
+database_name = "trackmap-usage"
+database_id = "REPLACE_WITH_D1_ID"
