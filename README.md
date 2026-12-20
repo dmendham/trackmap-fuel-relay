@@ -35,3 +35,18 @@ One MBTiles file per state for AUSTopo 1:250 000 and for the street map:
 Re-run the street map now and then (OpenFreeMap rebuilds weekly). Map data ©
 OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap; AUSTopo © Commonwealth of
 Australia (Geoscience Australia), CC BY 4.0. Hema maps must never go here.
+
+### Turn lanes (`lanes.bin`)
+
+The monthly workflow (`street-maps.yml`, job `lanes`) also rebuilds TrackMap's turn-lane
+file from Geofabrik's OpenStreetMap extract for Australia and uploads it as `lanes.bin`,
+with its data date in `lanes.json`. The app checks weekly and downloads it (about 2 MB)
+when it's newer than its own copy. Run just this part from the Actions tab with
+**only: lanes**. By hand (needs osmium-tool):
+
+    osmium tags-filter australia-latest.osm.pbf w/turn:lanes w/turn:lanes:forward w/turn:lanes:backward -o lanes.osm.pbf --overwrite
+    osmium export lanes.osm.pbf -f geojsonseq -o lanes.geojsonseq --overwrite
+    python3 -I make_lanes.py lanes.geojsonseq lanes.bin
+    python3 -I upload_lanes.py lanes.bin YYYYMMDD
+
+`make_lanes.py` is a copy of `Tools/make_lanes.py` in the TrackMap repository; keep them the same.

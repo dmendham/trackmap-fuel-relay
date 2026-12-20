@@ -2,6 +2,8 @@ name: Monthly street map refresh
 # Rebuilds each state's street map from OpenFreeMap's latest planet build and uploads it
 # to the R2 bucket behind the Worker. Phones aren't updated: the app shows "newer map
 # available" and people choose to download it. AUSTopo isn't touched.
+# Also rebuilds the turn-lane file (lanes.bin, about 2 MB) from Geofabrik's Australia
+# extract of OpenStreetMap; the app fetches that one by itself when it's newer.
 on:
   schedule:
     - cron: "40 16 1 * *"   # 1st of the month, 16:40 UTC (early on the 2nd in eastern Australia)
@@ -11,9 +13,14 @@ on:
         description: "States to rebuild, e.g. tas (blank: all)"
         required: false
         default: ""
+      only:
+        description: "Run only: maps, lanes, or blank for both"
+        required: false
+        default: ""
 
 jobs:
   refresh:
+    if: ${{ inputs.only == '' || inputs.only == 'maps' || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -25,5 +32,30 @@ jobs:
         run: python3 -I maps/make_street_states.py maps/out ${{ inputs.states }}
       - name: Upload to R2
         run: python3 -I maps/upload_maps.py maps/out
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+
+  lanes:
+    if: ${{ inputs.only == '' || inputs.only == 'lanes' || github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install osmium
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Download OpenStreetMap for Australia (Geofabrik, about 1 GB)
+        run: curl -sSfL -A "TrackMap-lanes/1.0" -o au.osm.pbf https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf
+      - name: Build the lane file
+        run: |
+          osmium tags-filter au.osm.pbf w/turn:lanes w/turn:lanes:forward w/turn:lanes:backward -o lanes.osm.pbf --overwrite
+          osmium export lanes.osm.pbf -f geojsonseq -o lanes.geojsonseq --overwrite
+          python3 -I maps/make_lanes.py lanes.geojsonseq lanes.bin
+          STAMP=$(osmium fileinfo -g header.option.osmosis_replication_timestamp au.osm.pbf || true)
+          echo "DATE=$(echo "${STAMP:-$(date -u +%FT)}" | cut -c1-10 | tr -d -)" >> "$GITHUB_ENV"
+      - name: Upload to R2
+        run: python3 -I maps/upload_lanes.py lanes.bin "$DATE"
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
