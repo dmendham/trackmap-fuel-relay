@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "40 16 1 * *"   # 1st of the month, 16:40 UTC (early on the 2nd in eastern Australia)
   workflow_dispatch:
+    inputs:
+      states:
+        description: "States to rebuild, e.g. tas (blank: all)"
+        required: false
+        default: ""
 
 jobs:
   refresh:
@@ -17,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Cut the states from OpenFreeMap
-        run: python3 -I maps/make_street_states.py maps/out
+        run: python3 -I maps/make_street_states.py maps/out ${{ inputs.states }}
       - name: Upload to R2
         run: python3 -I maps/upload_maps.py maps/out
         env:
