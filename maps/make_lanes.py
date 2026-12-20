@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Build TrackMap/Lanes.bin: OpenStreetMap's turn-lane tags for Australia.
 
+The monthly job in trackmap-fuel-relay runs this (a copy, maps/make_lanes.py) and the app
+fetches the result; rebuild here only to update the copy bundled in the app.
+
 Usage (osmium-tool from Homebrew, and Geofabrik's Australia extract):
     osmium tags-filter australia-latest.osm.pbf w/turn:lanes w/turn:lanes:forward \
         w/turn:lanes:backward -o lanes.osm.pbf --overwrite
