@@ -6,7 +6,11 @@
 // POST /v1/hello {"new":bool}  counts one active user for this month (no ID kept), so we
 //                              can report monthly active/new/returning users by region,
 //                              as some state schemes (e.g. South Australia) require.
-// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY. Bindings: FUEL (KV), USAGE (D1).
+// GET  /v1/maps/index.json   the map files on offer (AUSTopo and street map, by state)
+// GET  /v1/maps/<file>        a map file, with Range support so downloads can resume
+// /v1/admin/...               uploading map files in parts; needs ADMIN_KEY, not the app key
+// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY, ADMIN_KEY.
+// Bindings: FUEL (KV), USAGE (D1), MAPS (R2).
 
 const API = "https://api.onegov.nsw.gov.au";
 const STATES = ["NSW", "TAS"];
@@ -21,11 +25,13 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/v1/admin/")) return admin(request, url, env);
     if (request.headers.get("X-TrackMap-Key") !== env.APP_KEY || !env.APP_KEY) {
       return json({ error: "unauthorised" }, 401);
     }
     if (url.pathname === "/v1/fuel" && request.method === "GET") return fuel(url, env);
     if (url.pathname === "/v1/hello" && request.method === "POST") return hello(request, env);
+    if (url.pathname.startsWith("/v1/maps/") && ["GET", "HEAD"].includes(request.method)) return map(request, url, env);
     return json({ error: "not found" }, 404);
   },
 };
@@ -55,6 +61,71 @@ async function fuel(url, env) {
   return new Response(
     `{"generated":${JSON.stringify(meta.generated)},"attribution":${JSON.stringify(meta.attribution)},"stations":[${body}]}`,
     { headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=300" } });
+}
+
+// MARK: Map files
+
+async function map(request, url, env) {
+  const name = decodeURIComponent(url.pathname.slice("/v1/maps/".length));
+  if (!/^[a-z0-9.-]+$/.test(name)) return json({ error: "not found" }, 404);
+  if (request.method === "HEAD") {
+    const head = await env.MAPS.head(name);
+    if (!head) return json({ error: "not found" }, 404);
+    return new Response(null, { headers: fileHeaders(head, head.size) });
+  }
+  const obj = await env.MAPS.get(name, { range: request.headers, onlyIf: request.headers });
+  if (!obj) return json({ error: "not found" }, 404);
+  if (!obj.body) return new Response(null, { status: 412 });
+  const r = obj.range;
+  if (r && request.headers.has("Range")) {
+    const start = r.offset ?? (obj.size - r.suffix), length = r.length ?? (obj.size - start);
+    const h = fileHeaders(obj, length);
+    h.set("Content-Range", `bytes ${start}-${start + length - 1}/${obj.size}`);
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  return new Response(obj.body, { headers: fileHeaders(obj, obj.size) });
+}
+
+function fileHeaders(obj, length) {
+  const h = new Headers();
+  obj.writeHttpMetadata(h);
+  h.set("ETag", obj.httpEtag);
+  h.set("Accept-Ranges", "bytes");
+  h.set("Content-Length", String(length));
+  h.set("Cache-Control", "private, no-store");
+  return h;
+}
+
+// Uploads (from maps/upload_maps.py): files go up in parts of under 100 MB, the most a
+// Worker accepts in one request.
+async function admin(request, url, env) {
+  if (!env.ADMIN_KEY || request.headers.get("X-Admin-Key") !== env.ADMIN_KEY) return json({ error: "unauthorised" }, 401);
+  const key = url.searchParams.get("key") || "";
+  if (!/^[a-z0-9.-]+$/.test(key)) return json({ error: "bad key" }, 400);
+  const op = url.pathname.slice("/v1/admin/".length);
+  if (op === "put" && request.method === "PUT") {          // small files (index.json)
+    await env.MAPS.put(key, request.body, { httpMetadata: { contentType: request.headers.get("Content-Type") || "application/octet-stream" } });
+    return json({ ok: true });
+  }
+  if (op === "create" && request.method === "POST") {
+    const up = await env.MAPS.createMultipartUpload(key, { httpMetadata: { contentType: "application/x-sqlite3" } });
+    return json({ uploadId: up.uploadId });
+  }
+  const up = env.MAPS.resumeMultipartUpload(key, url.searchParams.get("uploadId") || "");
+  if (op === "part" && request.method === "PUT") {
+    const part = await up.uploadPart(Number(url.searchParams.get("part")), request.body);
+    return json(part);
+  }
+  if (op === "complete" && request.method === "POST") {
+    const obj = await up.complete((await request.json()).parts);
+    return json({ ok: true, size: obj.size, etag: obj.httpEtag });
+  }
+  if (op === "abort" && request.method === "POST") { await up.abort(); return json({ ok: true }); }
+  if (op === "list" && request.method === "GET") {
+    const l = await env.MAPS.list();
+    return json(l.objects.map(o => ({ key: o.key, size: o.size, uploaded: o.uploaded })));
+  }
+  return json({ error: "not found" }, 404);
 }
 
 // MARK: Usage counts
