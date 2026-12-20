@@ -2,8 +2,10 @@
 """Upload map files to R2 through the Worker's admin route, then write index.json.
 
 Usage: python3 -I upload_maps.py OUT_DIR [file ...]
-Reads ADMIN_KEY from ../worker/.dev.vars. Files already in the bucket at the same size are
-skipped. Parts are 64 MB (a Worker accepts up to 100 MB a request); 3 go up at once.
+Reads ADMIN_KEY from the environment (the monthly GitHub Action) or ../worker/.dev.vars.
+Files already in the bucket at the same size are skipped. Parts are 64 MB (a Worker accepts
+up to 100 MB a request); 3 go up at once. index.json keeps entries for files that aren't in
+OUT_DIR this time (e.g. AUSTopo when only the street map was rebuilt).
 """
 import concurrent.futures as cf, json, os, sqlite3, sys, time, urllib.request
 
@@ -13,6 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def admin_key():
+    if os.environ.get("ADMIN_KEY"):
+        return os.environ["ADMIN_KEY"]
     for line in open(os.path.join(HERE, "..", "worker", ".dev.vars")):
         if line.startswith("ADMIN_KEY="):
             return line.strip().split("=", 1)[1]
@@ -85,7 +89,17 @@ def main():
     for f in files:
         upload(f, existing)
     every = sorted(os.path.join(out, f) for f in os.listdir(out) if f.endswith(".mbtiles"))
-    index = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "files": [describe(f) for f in every]}
+    entries = {d["file"]: d for d in (describe(f) for f in every)}
+    try:
+        old = call("GET", "get", {"key": "index.json"}, tries=2)
+        in_bucket = {o["key"] for o in call("GET", "list", {"key": "x"})}
+        for d in old.get("files", []):
+            if d["file"] not in entries and d["file"] in in_bucket:
+                entries[d["file"]] = d
+    except Exception as e:
+        print("No earlier index.json to merge:", e)
+    index = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+             "files": sorted(entries.values(), key=lambda d: d["file"])}
     call("PUT", "put", {"key": "index.json"}, json.dumps(index, indent=1).encode(), "application/json")
     print(f"index.json: {len(index['files'])} files, {sum(f['bytes'] for f in index['files']) >> 20} MB")
 

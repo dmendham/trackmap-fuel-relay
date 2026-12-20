@@ -121,6 +121,10 @@ async function admin(request, url, env) {
     return json({ ok: true, size: obj.size, etag: obj.httpEtag });
   }
   if (op === "abort" && request.method === "POST") { await up.abort(); return json({ ok: true }); }
+  if (op === "get" && request.method === "GET") {
+    const obj = await env.MAPS.get(key);
+    return obj ? new Response(obj.body, { headers: { "Content-Type": "application/json" } }) : json({ error: "not found" }, 404);
+  }
   if (op === "list" && request.method === "GET") {
     const l = await env.MAPS.list();
     return json(l.objects.map(o => ({ key: o.key, size: o.size, uploaded: o.uploaded })));

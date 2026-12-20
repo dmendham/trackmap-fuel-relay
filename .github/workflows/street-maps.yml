@@ -1,0 +1,24 @@
+name: Monthly street map refresh
+# Rebuilds each state's street map from OpenFreeMap's latest planet build and uploads it
+# to the R2 bucket behind the Worker. Phones aren't updated: the app shows "newer map
+# available" and people choose to download it. AUSTopo isn't touched.
+on:
+  schedule:
+    - cron: "40 16 1 * *"   # 1st of the month, 16:40 UTC (early on the 2nd in eastern Australia)
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cut the states from OpenFreeMap
+        run: python3 -I maps/make_street_states.py maps/out
+      - name: Upload to R2
+        run: python3 -I maps/upload_maps.py maps/out
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
