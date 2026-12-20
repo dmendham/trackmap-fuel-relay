@@ -72,6 +72,13 @@ def upload(path, existing):
 
 
 def describe(path):
+    name = os.path.basename(path)
+    if name.endswith(".tar.gz"):   # routing-<state>.tar.gz from make_routing_packs.py
+        kind, state = name.removesuffix(".tar.gz").split("-")
+        meta = json.load(open(os.path.join(os.path.dirname(path), "routing-packs.json")))
+        return {"file": name, "kind": kind, "state": state, "name": f"Directions {state.upper()}",
+                "bytes": os.path.getsize(path), "version": meta.get("date", ""),
+                "attribution": "© OpenStreetMap contributors (ODbL)"}
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     meta = dict(db.execute("SELECT name, value FROM metadata"))
     db.close()
@@ -84,11 +91,12 @@ def describe(path):
 
 def main():
     out = sys.argv[1]
-    files = sys.argv[2:] or sorted(os.path.join(out, f) for f in os.listdir(out) if f.endswith(".mbtiles"))
+    ours = lambda f: f.endswith(".mbtiles") or (f.startswith("routing-") and f.endswith(".tar.gz"))
+    files = sys.argv[2:] or sorted(os.path.join(out, f) for f in os.listdir(out) if ours(f))
     existing = {o["key"]: o["size"] for o in call("GET", "list", {"key": "x"})}
     for f in files:
         upload(f, existing)
-    every = sorted(os.path.join(out, f) for f in os.listdir(out) if f.endswith(".mbtiles"))
+    every = sorted(os.path.join(out, f) for f in os.listdir(out) if ours(f))
     entries = {d["file"]: d for d in (describe(f) for f in every)}
     try:
         old = call("GET", "get", {"key": "index.json"}, tries=2)

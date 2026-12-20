@@ -50,3 +50,13 @@ when it's newer than its own copy. Run just this part from the Actions tab with
     python3 -I upload_lanes.py lanes.bin YYYYMMDD
 
 `make_lanes.py` is a copy of `Tools/make_lanes.py` in the TrackMap repository; keep them the same.
+
+## Offline directions packs
+
+The monthly job also builds Valhalla routing tiles (pyvalhalla 3.9.3, matching the app's
+valhalla-mobile 0.6.6) for all of Australia from the same OpenStreetMap extract, then
+`maps/make_routing_packs.py` splits them into `routing-<state>.tar.gz`: every tile that
+touches the state's Geofabrik boundary, with about 25 km to spare. Being one build, packs
+join at the borders. `maps/upload_maps.py packs` uploads them and lists them in index.json
+with kind "routing". About 580 MB for all seven.
+
