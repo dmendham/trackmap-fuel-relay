@@ -9,9 +9,9 @@ crons = ["17 * * * *"]
 # Filled in by setup.sh after `wrangler login`.
 [[kv_namespaces]]
 binding = "FUEL"
-id = "REPLACE_WITH_KV_ID"
+id = "474d26cb448f4be5b8bfc96b9e6eac23"
 
 [[d1_databases]]
 binding = "USAGE"
 database_name = "trackmap-usage"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "fc69b3f5-9220-4c83-820e-7fcc17925a1a"
