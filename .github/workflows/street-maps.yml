@@ -46,8 +46,14 @@ jobs:
           python-version: "3.12"
       - name: Install osmium
         run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
-      - name: Download OpenStreetMap for Australia (Geofabrik, about 1 GB)
-        run: curl -sSfL -A "TrackMap-lanes/1.0" -o au.osm.pbf https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf
+      - name: Download OpenStreetMap for Australia (about 1 GB)
+        # Geofabrik first, OpenStreetMap France's copy if Geofabrik can't be reached.
+        run: |
+          for u in https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf \
+                   https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf; do
+            curl -sSfL --retry 4 --retry-delay 30 --retry-all-errors -A "TrackMap-lanes/1.0" -o au.osm.pbf "$u" && { echo "from $u"; exit 0; }
+          done
+          exit 1
       - name: Build the lane file
         run: |
           osmium tags-filter au.osm.pbf w/turn:lanes w/turn:lanes:forward w/turn:lanes:backward -o lanes.osm.pbf --overwrite
