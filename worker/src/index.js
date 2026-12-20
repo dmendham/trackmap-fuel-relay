@@ -8,8 +8,13 @@
 //                              as some state schemes (e.g. South Australia) require.
 // GET  /v1/maps/index.json   the map files on offer (AUSTopo and street map, by state)
 // GET  /v1/maps/<file>        a map file, with Range support so downloads can resume
+// GET  /v1/tides?lat=..&lon=..&datum=LAT  high and low tides for one spot from WorldTides,
+//                              for the one phone asking (Mobile plan: each answer is for one
+//                              user, so nothing is cached here or shared). Needs the phone's
+//                              X-TrackMap-Device id, used only to limit lookups per phone.
 // /v1/admin/...               uploading map files in parts; needs ADMIN_KEY, not the app key
-// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY, ADMIN_KEY.
+// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY, ADMIN_KEY, WORLDTIDES_KEY.
+// Vars: TIDES_PER_DEVICE_DAY (default 30), TIDES_PER_MONTH (default 18000).
 // Bindings: FUEL (KV), USAGE (D1), MAPS (R2).
 
 const API = "https://api.onegov.nsw.gov.au";
@@ -31,6 +36,7 @@ export default {
     }
     if (url.pathname === "/v1/fuel" && request.method === "GET") return fuel(url, env);
     if (url.pathname === "/v1/hello" && request.method === "POST") return hello(request, env);
+    if (url.pathname === "/v1/tides" && request.method === "GET") return tides(request, url, env);
     if (url.pathname.startsWith("/v1/maps/") && ["GET", "HEAD"].includes(request.method)) return map(request, url, env);
     return json({ error: "not found" }, 404);
   },
@@ -133,6 +139,52 @@ async function admin(request, url, env) {
 }
 
 // MARK: Usage counts
+
+// Tides: passed straight through to WorldTides with TrackMap's key. Limits stop one phone,
+// or a leaked app key, spending the month's credits. The device id is a random number the
+// app makes once; only a one-way hash of it is stored, for the day, with a count.
+async function tides(request, url, env) {
+  if (!env.WORLDTIDES_KEY) return json({ error: "Tides aren't set up on the server." }, 503);
+  const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return json({ error: "lat and lon needed" }, 400);
+  }
+  const device = request.headers.get("X-TrackMap-Device") || "";
+  if (!/^[A-Za-z0-9-]{16,64}$/.test(device)) return json({ error: "device id needed" }, 400);
+
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10), month = day.slice(0, 7);
+  const hash = await sha256(device + ":" + env.APP_KEY);
+  const perDevice = Number(env.TIDES_PER_DEVICE_DAY || 30), perMonth = Number(env.TIDES_PER_MONTH || 18000);
+  const used = await env.USAGE.prepare(
+    "SELECT (SELECT COALESCE(SUM(n),0) FROM tide_use WHERE day = ?1 AND device = ?2) AS d, " +
+    "(SELECT COALESCE(SUM(n),0) FROM tide_use WHERE day LIKE ?3) AS m").bind(day, hash, month + "%").first();
+  if (used.d >= perDevice) return json({ error: "Today's tide lookups for this phone are used up. Try again tomorrow." }, 429);
+  if (used.m >= perMonth) return json({ error: "TrackMap's tide lookups for this month are used up." }, 429);
+
+  const q = new URL("https://www.worldtides.info/api/v3");
+  q.search = "extremes";
+  q.searchParams.set("lat", lat.toFixed(4));
+  q.searchParams.set("lon", lon.toFixed(4));
+  for (const k of ["start", "length", "datum", "stationDistance"]) {
+    const v = url.searchParams.get(k);
+    if (v && /^[A-Za-z0-9.-]{1,16}$/.test(v)) q.searchParams.set(k, v);
+  }
+  q.searchParams.set("key", env.WORLDTIDES_KEY);
+  const r = await fetch(q, { headers: { "User-Agent": "TrackMap-relay/2.0" } });
+  const body = await r.text();
+  let credits = 0;
+  try { credits = Number(JSON.parse(body).callCount) || 0; } catch {}
+  await env.USAGE.prepare(
+    "INSERT INTO tide_use (day, device, n, credits) VALUES (?1, ?2, 1, ?3) " +
+    "ON CONFLICT (day, device) DO UPDATE SET n = n + 1, credits = credits + ?3").bind(day, hash, credits).run();
+  return new Response(body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
+}
+
+async function sha256(text) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 async function hello(request, env) {
   let isNew = false;
