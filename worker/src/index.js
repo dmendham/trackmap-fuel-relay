@@ -21,7 +21,10 @@ const API = "https://api.onegov.nsw.gov.au";
 const STATES = ["NSW", "TAS"];
 const CELL = 4;            // degrees
 const RADIUS_KM = 500;
-const ATTRIBUTION = "Fuel prices: FuelCheck, NSW Government (NSW, ACT and Tasmania)";
+const ATTRIBUTION = "Fuel prices: FuelCheck, NSW Government (NSW, ACT and Tasmania); Servo Saver, Service Victoria (Victoria, CC BY 4.0, published a day late)";
+const VIC_API = "https://api.fuel.service.vic.gov.au/open-data/v1";
+// Victoria's codes to FuelCheck's, which the app uses.
+const VIC_CODES = { DSL: "DL", PDSL: "PDL" };
 
 export default {
   async scheduled(event, env, ctx) {
@@ -230,6 +233,7 @@ async function refresh(env) {
     }
   }
   if (stations.length < 1000) throw new Error(`Only ${stations.length} stations; keeping the last good copy`);
+  stations.push(...await victoria(env));
 
   const cells = {};
   for (const s of stations) {
@@ -244,6 +248,59 @@ async function refresh(env) {
     attribution: ATTRIBUTION, cells: Object.keys(cells), count: stations.length,
   }));
   console.log(`Stored ${stations.length} stations in ${Object.keys(cells).length} cells`);
+}
+
+// Victoria publishes prices a day late, so fetch at most every 3 hours and keep the last good
+// copy if Servo Saver is down (it allows 10 requests a minute).
+async function victoria(env) {
+  const saved = await env.FUEL.get("vic", { type: "json" });
+  if (!env.VIC_FUEL_KEY) return saved?.stations || [];
+  if (saved && saved.fetched > Date.now() - 3 * 3600 * 1000) return saved.stations;
+  try {
+    const headers = { "x-consumer-id": env.VIC_FUEL_KEY, "User-Agent": "TrackMap/1.0" };
+    const brands = {};
+    const b = await get(`${VIC_API}/fuel/reference-data/brands`, { ...headers, "x-transactionid": crypto.randomUUID() });
+    for (const x of b.brands || []) brands[x.id] = x.name;
+    const d = await get(`${VIC_API}/fuel/prices`, { ...headers, "x-transactionid": crypto.randomUUID() });
+    const stations = [];
+    for (const item of d.fuelPriceDetails || []) {
+      const st = item.fuelStation || {}, loc = st.location || {};
+      if (!loc.latitude || !loc.longitude) continue;
+      const prices = {}, updated = {};
+      for (const fp of item.fuelPrices || []) {
+        if (!fp.isAvailable || !fp.price || fp.price <= 0) continue;
+        const code = VIC_CODES[fp.fuelType] || fp.fuelType;
+        prices[code] = fp.price;
+        if (fp.updatedAt) updated[code] = melbourneStamp(fp.updatedAt);
+      }
+      if (!Object.keys(prices).length) continue;
+      stations.push({
+        name: st.name || "Service station", brand: brands[st.brandId] || "",
+        address: vicAddress(st.address || ""), state: "VIC",
+        latitude: round6(loc.latitude), longitude: round6(loc.longitude), prices, updated,
+      });
+    }
+    if (stations.length < 500) throw new Error(`Only ${stations.length} Victorian stations`);
+    await env.FUEL.put("vic", JSON.stringify({ fetched: Date.now(), stations }));
+    return stations;
+  } catch (e) {
+    console.log(`Victoria: ${e.message}; using the last good copy`);
+    return saved?.stations || [];
+  }
+}
+
+// "102 Sydney Street, Kilmore, 3764" → "102 Sydney Street, KILMORE VIC 3764" (FuelCheck's style).
+function vicAddress(a) {
+  const m = a.match(/^(.*?),\s*([^,]*[A-Za-z][^,]*?),?\s*(\d{4})$/);
+  return m ? `${m[1]}, ${m[2].trim().toUpperCase()} VIC ${m[3]}` : a;
+}
+
+// ISO time → "dd/MM/yyyy HH:mm:ss" in Melbourne time, like FuelCheck's.
+function melbourneStamp(iso) {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Australia/Melbourne", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const p = Object.fromEntries(f.formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}:${p.second}`;
 }
 
 // FuelCheck tokens last about 12 hours; keep one in KV so each run makes 2 calls, not 3
