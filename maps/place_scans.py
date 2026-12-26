@@ -222,12 +222,14 @@ def notes(src,r):
             im+= [q.mean(2).astype('u1') for q in R]
         g=np.concatenate(im);p=f'/tmp/n{os.getpid()}.pgm'
         with open(p,'wb') as f:f.write(b'P5 %d %d 255\n'%(g.shape[1],g.shape[0])+g.tobytes())
-        t=subprocess.run(['tesseract',p,'-','--psm','11','--dpi','400'],capture_output=True,text=True).stdout
+        t=subprocess.run(['tesseract',p,'-','--psm','11','--dpi','400'],capture_output=True,text=True,timeout=150).stdout
         out+=[l.strip() for l in t.split('\n') if re.search(r'datum|geodetic|spheroid|GDA|AGD|map grid',l,re.I)]
         if out:break
     return out[:12]
 def job(a):
-    import time
+    import time,signal
+    def late_(*_):raise TimeoutError('took too long')
+    signal.signal(signal.SIGALRM,late_);signal.alarm(300)
     s,mpp=a;t=time.time();r=dict(ok=False)
     try:
         src=Remote(s['url']);late=(s['year'] or 1990)>=1994;best=None
@@ -238,10 +240,13 @@ def job(a):
             if best is None or q['misfit']<best['misfit']:best,q['other']=q,(best or {}).get('misfit')
             else:best['other']=q['misfit']
         r=best or r;r['box']=s['box']
-        if late and r['ok']:src.cache={};r['notes']=notes(src,r)
+        if late and r['ok']:
+            src.cache={}
+            try:r['notes']=notes(src,r)
+            except Exception as x:r['notes_problem']=repr(x)[:120]
         r['MB']=round(float(src.bytes)/1e6,1)
     except Exception as x:r.update(ok=False,why=repr(x)[:160])
-    r.update(s,secs=round(time.time()-t,1));return r
+    signal.alarm(0);r.update(s,secs=round(time.time()-t,1));return r
 if __name__=='__main__':
     import multiprocessing as mp,random
     scale,count,shard,out=sys.argv[1:5];i,n=map(int,shard.split('/'))
