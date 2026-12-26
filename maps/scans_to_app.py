@@ -1,6 +1,6 @@
 """Turns place_scans.py's results into the app's GAScans.txt.
 
-    python3 scans_to_app.py HEADS.json GAScans.txt RESULTS.jsonl [...]
+    python3 scans_to_app.py HEADS.json GAScans.txt CHECKED.jsonl [...]     (from check_corners.py)
 
 HEADS.json: {url: [width, height, where the picture starts in the file]}. Only sheets whose four
 sides and grid were clearly found are kept, and where a sheet has several editions, the newest.
@@ -21,8 +21,6 @@ def problem(r):
     if min(r["edge"], r["top"], r["bot"]) < 18: return "weak edge"
     if any(abs(x - 1) > .008 for x in r["fit"]) or abs(r["fit"][0] - r["fit"][1]) > .004: return "scale"
     if abs(r["shear"]) > .35 or abs(r["dcy"]) > 46: return "shape"
-    # The printed grid must agree with the frame, or it's locked on to something else.
-    if r["grid_x"][0] < 150 or any(v is None or abs(v) > 4 for v in (r["edge_x"][1], r["edge_y"][1])): return "grid"
 
 def datum(r):
     """None when a sheet that could be on either doesn't say."""
@@ -51,14 +49,14 @@ if __name__ == "__main__":
         for line in open(p):
             r = json.loads(line); w = problem(r)
             if not w and not isinstance(heads.get(r["url"]), list): w = "file type"
-            d = None if w else datum(r)
-            if not w and not d: w = "datum not read"
+            d = r.get("datum")
+            if not w and r.get("verdict") not in ("fits", "refitted"): w = r.get("corner_problem") or "corners unsure"
             if w: why[w] += 1; listed.append((w, r["num"], r["year"], r.get("notes"))); continue
             k = r["num"]; r["datum"] = d
             if k not in best or (r["year"] or 0) > (best[k]["year"] or 0): best[k] = r
     out = []
     for k, r in sorted(best.items()):
-        (a, b, c), (d, e, f) = on(r, r["datum"]); w, h, o = heads[r["url"]]
+        (a, b, c), (d, e, f) = r["K"]; w, h, o = heads[r["url"]]
         name = re.sub(r"\s*1:\s*\d+ ?000.*$", "", r["title"]).strip()
         place = "-" if all(abs(p - q) < .002 for p, q in zip(box(k), r["box"])) else ",".join(f"{v:g}" for v in r["box"])
         out.append(f"{k} {r['year'] or '-'} {r['url'].split('.net/')[1]} {w} {h} {o} {r['datum']} {place} "

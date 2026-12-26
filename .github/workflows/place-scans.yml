@@ -12,8 +12,38 @@ on:
         description: "How many sheets, or all"
         required: true
         default: "all"
+      check_run:
+        description: "Instead: the number of a finished run whose results to check corner by corner"
+        required: false
+        default: ""
+permissions:
+  contents: read
+  actions: read
 jobs:
+  check:
+    if: ${{ inputs.check_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy
+      - run: |
+          gh run download ${{ inputs.check_run }} -D placed
+          cat placed/*/out.jsonl > all.jsonl
+          /usr/bin/python3 maps/check_corners.py all.jsonl ${{ matrix.shard }}/6 out.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checked-${{ inputs.scale }}-${{ matrix.shard }}
+          path: out.jsonl
   place:
+    if: ${{ !inputs.check_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:

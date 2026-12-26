@@ -45,6 +45,13 @@ The workflow `topo-maps.yml` rebuilds both state topographic maps every 5 Decemb
 them; to try it without uploading, run it from the Actions tab with **test_zoom: 10**. The
 monthly workflow commits `maps/last-refresh.txt` so GitHub doesn't switch the schedules off.
 
+### Scanned map sheets
+
+Geoscience Australia's scanned 1:100 000 and 1:50 000 sheets (`maps/scans.json`) aren't hosted here:
+phones fetch them from the publisher. `maps/place_scans.py` measures where each map sits on its scan,
+reading about 18 MB of each 300 MB file. Run it with the workflow `place-scans.yml`, download the
+results, then `maps/scans_to_app.py` makes the app's `GAScans.txt`.
+
 ### Turn lanes (`lanes.bin`)
 
 The monthly workflow (`street-maps.yml`, job `lanes`) also rebuilds TrackMap's turn-lane
