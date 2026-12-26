@@ -30,11 +30,16 @@ One MBTiles file per state for AUSTopo 1:250 000 and for the street map:
     cd maps
     python3 -I make_street_states.py out                  # street-<state>.mbtiles from OpenFreeMap's planet
     python3 -I make_austopo_states.py "…/AUSTopo 250K.mbtiles" out   # austopo-<state>.mbtiles
+    python3 make_topo_states.py out tas                   # topo-tas.mbtiles (about 20 minutes)
+    python3 make_topo_states.py out qld                   # topo-qld.mbtiles (about 50 minutes)
     python3 -I upload_maps.py out                         # uploads changed files, rewrites index.json
 
 Re-run the street map now and then (OpenFreeMap rebuilds weekly). Map data ©
 OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap; AUSTopo © Commonwealth of
-Australia (Geoscience Australia), CC BY 4.0. Hema maps must never go here.
+Australia (Geoscience Australia), CC BY 4.0. `topo-tas.mbtiles` is the topographic base map
+from theLIST © State of Tasmania, CC BY 3.0 AU; `topo-qld.mbtiles` is © State of Queensland,
+CC BY 4.0. Keep the bucket under R2's free 10 GB. Hema maps must never go here, nor the TASMAP
+scans (CC BY-NC-ND).
 
 ### Turn lanes (`lanes.bin`)
 
