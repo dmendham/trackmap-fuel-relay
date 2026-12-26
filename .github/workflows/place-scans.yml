@@ -1,0 +1,33 @@
+name: Place scanned map sheets
+# Measures where Geoscience Australia's scanned 1:100 000 and 1:50 000 sheets sit on their
+# scans (maps/place_scans.py). Run by hand; the results are kept as downloads on the run.
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "100 or 50"
+        required: true
+        default: "100"
+      count:
+        description: "How many sheets, or all"
+        required: true
+        default: "all"
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr python3-numpy
+      - run: /usr/bin/python3 maps/place_scans.py ${{ inputs.scale }} ${{ inputs.count }} ${{ matrix.shard }}/6 out.jsonl
+        env:
+          OMP_THREAD_LIMIT: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: placed-${{ inputs.scale }}-${{ matrix.shard }}
+          path: out.jsonl
