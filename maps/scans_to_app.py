@@ -4,6 +4,11 @@
 
 HEADS.json: {url: [width, height, where the picture starts in the file]}. Only sheets whose four
 sides and grid were clearly found are kept, and where a sheet has several editions, the newest.
+
+placed_by_hand.jsonl, beside this script, adds the sheets that couldn't be placed automatically. Their
+printed corners were read by eye, because many cover more than the catalogue says. It gives each one's
+corners (north-west, north-east, south-west, south-east; null where the page has none) as pixels on the
+scan. A start of "z" and a number marks a compressed file and its size, and "x" four bytes to a pixel.
 """
 import sys, os, json, re, collections
 import numpy as np
@@ -54,6 +59,9 @@ if __name__ == "__main__":
             if w: why[w] += 1; listed.append((w, r["num"], r["year"], r.get("notes"))); continue
             k = r["num"]; r["datum"] = d
             if k not in best or (r["year"] or 0) > (best[k]["year"] or 0): best[k] = r
+    hand = [json.loads(l) for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "placed_by_hand.jsonl"))]
+    for r in hand:
+        heads[r["url"]] = [*r["size"], r["start"]]; best.setdefault(r["num"], r)
     out = []
     for k, r in sorted(best.items()):
         (a, b, c), (d, e, f) = r["K"]; w, h, o = heads[r["url"]]

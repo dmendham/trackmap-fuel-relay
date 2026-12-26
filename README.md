@@ -53,7 +53,8 @@ reading about 18 MB of each 300 MB file. Run it with the workflow `place-scans.y
 workflow again with `check_run` set to that run's number: `maps/check_corners.py` finds each map's
 four printed corners and corrects or rejects the position. `maps/place_odd.py` handles sheets whose
 edges the catalogue rounds. Download the checked results, then `maps/scans_to_app.py` makes the app's
-`GAScans.txt`. In December 2026, 4,026 of 4,176 sheets passed.
+`GAScans.txt`. In December 2026, 4,026 of 4,176 sheets passed. The other 150 were placed by reading their
+printed corners by eye (`maps/placed_by_hand.jsonl`), and the script adds them.
 
 ### Turn lanes (`lanes.bin`)
 
