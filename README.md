@@ -41,6 +41,10 @@ from theLIST © State of Tasmania, CC BY 3.0 AU; `topo-qld.mbtiles` is © State 
 CC BY 4.0. Keep the bucket under R2's free 10 GB. Hema maps must never go here, nor the TASMAP
 scans (CC BY-NC-ND).
 
+The workflow `topo-maps.yml` rebuilds both state topographic maps every 5 December and uploads
+them; to try it without uploading, run it from the Actions tab with **test_zoom: 10**. The
+monthly workflow commits `maps/last-refresh.txt` so GitHub doesn't switch the schedules off.
+
 ### Turn lanes (`lanes.bin`)
 
 The monthly workflow (`street-maps.yml`, job `lanes`) also rebuilds TrackMap's turn-lane

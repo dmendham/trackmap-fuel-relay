@@ -1,0 +1,45 @@
+name: Yearly state topographic maps
+# Rebuilds the whole-state topographic maps (topo-tas, topo-qld) from the states' own map
+# services and uploads them to the R2 bucket behind the Worker. Phones aren't updated: the
+# app shows "newer map available" and people choose to download it.
+# The 60-day limit on scheduled jobs is dealt with by the monthly job (its "keepalive").
+on:
+  schedule:
+    - cron: "20 15 5 12 *"   # 5 December, 15:20 UTC (early on the 6th in eastern Australia)
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "tas or qld (blank: both)"
+        required: false
+        default: ""
+      test_zoom:
+        description: "Test only: stop at this zoom, e.g. 10, and don't upload"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 1        # each upload rewrites index.json, so one state at a time
+      matrix:
+        state: ${{ fromJSON(inputs.state && format('["{0}"]', inputs.state) || '["tas","qld"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GDAL
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-gdal python3-numpy
+      - name: Build the map
+        # A second go picks up any tiles that failed the first time.
+        env:
+          STATE: ${{ matrix.state }}
+          ZOOM: ${{ inputs.test_zoom }}
+        run: |
+          mkdir -p maps/out
+          /usr/bin/python3 maps/make_topo_states.py maps/out "$STATE" $ZOOM || { sleep 300; /usr/bin/python3 maps/make_topo_states.py maps/out "$STATE" $ZOOM; }
+      - name: Upload to R2
+        if: ${{ !inputs.test_zoom }}
+        run: python3 -I maps/upload_maps.py maps/out
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}

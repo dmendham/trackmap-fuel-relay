@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """State topographic base maps as one MBTiles file each, for TrackMap's server.
 
-Usage: python3 make_topo_states.py OUT_DIR tas|qld      (needs numpy and GDAL's Python module with WebP)
+Usage: python3 make_topo_states.py OUT_DIR tas|qld [TEST_ZOOM]      (needs numpy and GDAL's Python module with WebP)
 Tiles are re-saved as WebP. Safe to stop and run again: it carries on where it left off.
+Run every December by .github/workflows/topo-maps.yml. TEST_ZOOM stops early, to try it out.
+It refuses to finish a map that's suspiciously small (a service that has changed) or too big for R2.
 
 tas: theLIST Basemaps/Topographic, CC BY 3.0 AU © State of Tasmania. To 1:18 000 (zoom 15); zoomed in
      past 12, tiles that are only open sea are left out.
@@ -17,15 +19,15 @@ import concurrent.futures as cf, http.client, math, multiprocessing as mp, os, s
 STATES = {
     "tas": dict(host="services.thelist.tas.gov.au", path="/arcgis/rest/services/Basemaps/Topographic/MapServer/tile",
                 box=(143.75, -43.75, 148.55, -39.40),   # with King Island and the Furneaux Group
-                zooms=(6, 15), prune_from=12, margin=0, quality=85,
+                zooms=(6, 15), prune_from=12, margin=0, quality=85, tiles_at_least=105_000, mb_at_most=1050,
                 name="Topographic · Tasmania", description="Tasmania topographic (theLIST)",
                 attribution="Topographic base map from theLIST © State of Tasmania, CC BY 3.0 AU"),
     "qld": dict(host="spatial-gis.information.qld.gov.au", path="/arcgis/rest/services/Basemaps/QldMap_Topo/MapServer/tile",
                 box=(137.95, -29.20, 153.65, -9.00),
-                zooms=(5, 13), prune_from=9, margin=1, quality=80,
+                zooms=(5, 13), prune_from=9, margin=1, quality=80, tiles_at_least=105_000, mb_at_most=1100,
                 name="Topographic · Queensland", description="Queensland topographic (QldMap)",
                 attribution="Topographic base map © State of Queensland (Department of Natural Resources and Mines, "
-                            "Manufacturing and Regional and Rural Development) 2026, CC BY 4.0"),
+                            f"Manufacturing and Regional and Rural Development) {time.strftime('%Y')}, CC BY 4.0"),
 }
 local = threading.local()
 
@@ -96,6 +98,9 @@ def main():
     cfg = STATES[state]
     W, S, E, N = cfg["box"]
     lo, hi = cfg["zooms"]
+    test = len(sys.argv) > 3
+    if test:
+        hi = min(hi, int(sys.argv[3]))
     path = os.path.join(sys.argv[1], f"topo-{state}.mbtiles")
     work = path + ".part"
     db = sqlite3.connect(work)
@@ -130,6 +135,10 @@ def main():
                 print(f"zoom {z}: {n}/{len(todo)}  {n / max(time.time() - start, 1):.0f}/s", flush=True)
     if failed:
         sys.exit(f"{failed} tiles failed; run it again to fetch them.")
+    count, size = db.execute("SELECT count(*), sum(length(tile_data)) FROM tiles").fetchone()
+    print(f"{count} tiles, {size >> 20} MB of pictures")
+    if not test and (count < cfg["tiles_at_least"] or size >> 20 > cfg["mb_at_most"]):
+        sys.exit("That's not the size this map should be, so it isn't finished off. Look at the service first.")
     meta = {"name": cfg["name"], "type": "overlay", "description": cfg["description"],
             "version": time.strftime("%Y%m%d"), "format": "webp", "bounds": f"{W},{S},{E},{N}",
             "minzoom": str(lo), "maxzoom": str(hi), "attribution": cfg["attribution"]}
