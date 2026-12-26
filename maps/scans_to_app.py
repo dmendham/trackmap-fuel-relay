@@ -58,7 +58,7 @@ if __name__ == "__main__":
     for k, r in sorted(best.items()):
         (a, b, c), (d, e, f) = r["K"]; w, h, o = heads[r["url"]]
         name = re.sub(r"\s*1:\s*\d+ ?000.*$", "", r["title"]).strip()
-        place = "-" if all(abs(p - q) < .002 for p, q in zip(box(k), r["box"])) else ",".join(f"{v:g}" for v in r["box"])
+        place = "-" if all(abs(p - q) < .002 for p, q in zip(box(k), r["box"])) else ",".join(f"{v:.8g}" for v in r["box"])
         out.append(f"{k} {r['year'] or '-'} {r['url'].split('.net/')[1]} {w} {h} {o} {r['datum']} {place} "
                    f"{a:.9f} {b:.9f} {c:.2f} {d:.9f} {e:.9f} {f:.2f} {name}")
     open(sys.argv[2], "w").write("\n".join(out) + "\n")

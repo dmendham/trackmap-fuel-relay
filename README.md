@@ -49,8 +49,11 @@ monthly workflow commits `maps/last-refresh.txt` so GitHub doesn't switch the sc
 
 Geoscience Australia's scanned 1:100 000 and 1:50 000 sheets (`maps/scans.json`) aren't hosted here:
 phones fetch them from the publisher. `maps/place_scans.py` measures where each map sits on its scan,
-reading about 18 MB of each 300 MB file. Run it with the workflow `place-scans.yml`, download the
-results, then `maps/scans_to_app.py` makes the app's `GAScans.txt`.
+reading about 18 MB of each 300 MB file. Run it with the workflow `place-scans.yml`, then run the
+workflow again with `check_run` set to that run's number: `maps/check_corners.py` finds each map's
+four printed corners and corrects or rejects the position. `maps/place_odd.py` handles sheets whose
+edges the catalogue rounds. Download the checked results, then `maps/scans_to_app.py` makes the app's
+`GAScans.txt`. In December 2026, 4,026 of 4,176 sheets passed.
 
 ### Turn lanes (`lanes.bin`)
 
