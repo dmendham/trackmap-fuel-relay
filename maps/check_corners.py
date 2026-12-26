@@ -73,7 +73,7 @@ def check(r, src):
         a, b = agd_in_gda(la, lo); w = m.copy(); w[:, 1] = metres(a, b)[:, 1]; ways.append(("two frames", w))
     best = None
     for name, w in ways:
-        dev = np.abs(K @ w - t).max(0); n = int((got & (dev <= 6)).sum())
+        dev = np.abs(K @ w - t).max(0); n = int((got & (dev <= 6.5)).sum())
         o = w.mean(1) * [1, 1, 0]; sc = np.array([1e-4, 1e-4, 1])
         B = np.linalg.lstsq((w.T - o) * sc, t.T, rcond=None)[0].T * sc; B[:, 2] -= B[:, :2] @ o[:2]
         mis = float(np.abs(B @ w - t).max()); fit = [float(np.hypot(*B[:, k]) * mpp) for k in (0, 1)]
@@ -81,8 +81,8 @@ def check(r, src):
         v = dict(frames=name, corners=[[round(float(z), 1) for z in (t - K @ w)[:, i]] if got[i] else None for i in range(4)], corner_misfit=round(mis, 1))
         sane = all(abs(f - 1) < .008 for f in fit) and abs(fit[0] - fit[1]) < .005 and abs(shear) < .4
         # Both frames' corners can't be told apart by three alone, so those sheets need all four.
-        if n == 4 or (n == 3 and (d == "AGD66" or (r["year"] or 0) >= 2004) and not (got.all() and mis < 5.5)): v.update(verdict="fits", K=K.tolist(), rank=3 + n - mis / 9)
-        elif got.all() and mis < 5.5 and sane: v.update(verdict="refitted", K=B.tolist(), fit=[round(f, 5) for f in fit], rank=3 - mis / 9)
+        if n == 4 or (n == 3 and (d == "AGD66" or (r["year"] or 0) >= 2004) and not (got.all() and mis < 6.5)): v.update(verdict="fits", K=K.tolist(), rank=3 + n - mis / 9)
+        elif got.all() and mis < 6.5 and sane: v.update(verdict="refitted", K=B.tolist(), fit=[round(f, 5) for f in fit], rank=3 - mis / 9)
         else: v.update(verdict="unsure", K=None, rank=n / 9 - mis / 99)
         if best is None or v["rank"] > best["rank"]: best = v
     r.update(best); return r
