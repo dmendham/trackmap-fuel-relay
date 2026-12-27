@@ -17,6 +17,8 @@
 // Vars: TIDES_PER_DEVICE_DAY (default 30), TIDES_PER_MONTH (default 18000).
 // Bindings: FUEL (KV), USAGE (D1), MAPS (R2).
 
+import { PAGES } from "./pages.js";
+
 const API = "https://api.onegov.nsw.gov.au";
 const STATES = ["NSW", "TAS"];
 const CELL = 4;            // degrees
@@ -29,10 +31,12 @@ const VIC_CODES = { DSL: "DL", PDSL: "PDL" };
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(refresh(env));
+    ctx.waitUntil(tidyTides(env));
   },
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (PAGES[url.pathname] && ["GET", "HEAD"].includes(request.method)) return webPage(url.pathname, env);
     if (url.pathname.startsWith("/v1/admin/")) return admin(request, url, env);
     if (request.headers.get("X-TrackMap-Key") !== env.APP_KEY || !env.APP_KEY) {
       return json({ error: "unauthorised" }, 401);
@@ -44,6 +48,15 @@ export default {
     return json({ error: "not found" }, 404);
   },
 };
+
+// MARK: Public pages (privacy, terms, support), linked from the App Store
+
+function webPage(path, env) {
+  const mail = env.SUPPORT_EMAIL || "";
+  const contact = /^[^@\s<>"]+@[^@\s<>"]+$/.test(mail) ? `<h2>Contact</h2><p><a href="mailto:${mail}">${mail}</a></p>` : "";
+  return new Response(PAGES[path].replace("<!--CONTACT-->", contact),
+    { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
 
 // MARK: Prices for an area
 
@@ -182,6 +195,18 @@ async function tides(request, url, env) {
     "INSERT INTO tide_use (day, device, n, credits) VALUES (?1, ?2, 1, ?3) " +
     "ON CONFLICT (day, device) DO UPDATE SET n = n + 1, credits = credits + ?3").bind(day, hash, credits).run();
   return new Response(body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
+}
+
+// Per-phone tide counts are only needed on the day. After two days they are folded into one
+// total per day (device ''), so the monthly limit still adds up but no phone's row remains.
+async function tidyTides(env) {
+  const before = new Date(Date.now() - 2 * 86400e3).toISOString().slice(0, 10);
+  await env.USAGE.batch([
+    env.USAGE.prepare("INSERT INTO tide_use (day, device, n, credits) " +
+      "SELECT day, '', SUM(n), SUM(credits) FROM tide_use WHERE day < ?1 AND device <> '' GROUP BY day " +
+      "ON CONFLICT (day, device) DO UPDATE SET n = n + excluded.n, credits = credits + excluded.credits").bind(before),
+    env.USAGE.prepare("DELETE FROM tide_use WHERE day < ?1 AND device <> ''").bind(before),
+  ]);
 }
 
 async function sha256(text) {
