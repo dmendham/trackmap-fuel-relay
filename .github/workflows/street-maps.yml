@@ -68,11 +68,12 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
           pip install -q pyvalhalla==3.9.3
       - name: Download OpenStreetMap for Australia (about 1 GB)
-        # Geofabrik first, OpenStreetMap France's copy if Geofabrik can't be reached.
+        # OpenStreetMap France's copy first (Geofabrik can be very slow: 0.1 MB/s seen), the other
+        # if it can't be reached or stays under 1.5 MB/s for a minute.
         run: |
-          for u in https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf \
-                   https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf; do
-            curl -sSfL --retry 4 --retry-delay 30 --retry-all-errors -A "TrackMap-lanes/1.0" -o au.osm.pbf "$u" && { echo "from $u"; exit 0; }
+          for u in https://download.openstreetmap.fr/extracts/oceania/australia-latest.osm.pbf \
+                   https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf; do
+            curl -sSfL --retry 2 --retry-delay 30 --retry-all-errors --speed-limit 1500000 --speed-time 60 -A "TrackMap-lanes/1.0" -o au.osm.pbf "$u" && { echo "from $u"; exit 0; }
           done
           exit 1
       - name: Build the lane file
