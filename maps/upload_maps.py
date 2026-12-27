@@ -7,7 +7,7 @@ Files already in the bucket at the same size are skipped. Parts are 64 MB (a Wor
 up to 100 MB a request); 3 go up at once. index.json keeps entries for files that aren't in
 OUT_DIR this time (e.g. AUSTopo when only the street map was rebuilt).
 """
-import concurrent.futures as cf, json, os, sqlite3, sys, time, urllib.request
+import concurrent.futures as cf, gzip, json, os, shutil, sqlite3, sys, tempfile, time, urllib.request
 
 BASE = "https://trackmap-fuel.trackmap.workers.dev/v1/admin/"
 PART = 64 << 20
@@ -79,6 +79,20 @@ def describe(path):
         return {"file": name, "kind": kind, "state": state, "name": f"Directions {state.upper()}",
                 "bytes": os.path.getsize(path), "version": meta.get("date", ""),
                 "attribution": "© OpenStreetMap contributors (ODbL)"}
+    if name.endswith(".sqlite.gz"):   # places-au.sqlite.gz from make_places.py
+        kind, state = name.removesuffix(".sqlite.gz").split("-")
+        with tempfile.NamedTemporaryFile(suffix=".sqlite") as t:
+            with gzip.open(path) as f:
+                shutil.copyfileobj(f, t)
+            t.flush()
+            db = sqlite3.connect(f"file:{t.name}?mode=ro", uri=True)
+            meta = dict(db.execute("SELECT k, v FROM meta"))
+            db.close()
+        if kind == "places" and int(meta.get("rows", 0)) < 500000:
+            sys.exit(f"{name}: only {meta.get('rows')} rows, far fewer than expected; not uploading")
+        return {"file": name, "kind": kind, "state": state, "name": "Places and streets",
+                "bytes": os.path.getsize(path), "version": meta["version"],
+                "attribution": "© OpenStreetMap contributors (ODbL)"}
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     meta = dict(db.execute("SELECT name, value FROM metadata"))
     db.close()
@@ -91,10 +105,11 @@ def describe(path):
 
 def main():
     out = sys.argv[1]
-    ours = lambda f: f.endswith(".mbtiles") or (f.startswith("routing-") and f.endswith(".tar.gz"))
+    ours = lambda f: f.endswith(".mbtiles") or (f.startswith("routing-") and f.endswith(".tar.gz")) or f.endswith(".sqlite.gz")
     files = sys.argv[2:] or sorted(os.path.join(out, f) for f in os.listdir(out) if ours(f))
     existing = {o["key"]: o["size"] for o in call("GET", "list", {"key": "x"})}
     for f in files:
+        describe(f)   # stops here if a file looks broken
         upload(f, existing)
     every = sorted(os.path.join(out, f) for f in os.listdir(out) if ours(f))
     entries = {d["file"]: d for d in (describe(f) for f in every)}

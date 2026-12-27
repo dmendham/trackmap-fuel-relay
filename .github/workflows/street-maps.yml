@@ -6,6 +6,7 @@ name: Monthly street map refresh
 # extract of OpenStreetMap; the app fetches that one by itself when it's newer.
 # From the same extract it builds the offline directions packs (Valhalla tiles for all of
 # Australia, split by state); like the maps, phones only get them when people choose.
+# And the places file for Search (places-au.sqlite.gz), which phones fetch over Wi-Fi.
 on:
   schedule:
     - cron: "40 16 1 * *"   # 1st of the month, 16:40 UTC (early on the 2nd in eastern Australia)
@@ -83,6 +84,17 @@ jobs:
           echo "DATE=$(echo "${STAMP:-$(date -u +%FT)}" | cut -c1-10 | tr -d -)" >> "$GITHUB_ENV"
       - name: Upload to R2
         run: python3 -I maps/upload_lanes.py lanes.bin "$DATE"
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+      - name: Build and upload the places file
+        # Every named place and street, for searching with no signal (one file, about 42 MB).
+        run: |
+          pip install -q shapely==2.2.0
+          mkdir -p places
+          python3 -I maps/make_places.py au.osm.pbf work places.sqlite "$DATE"
+          gzip -9c places.sqlite > places/places-au.sqlite.gz
+          rm -rf work places.sqlite
+          python3 -I maps/upload_maps.py places
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
       - name: Build the offline directions packs
