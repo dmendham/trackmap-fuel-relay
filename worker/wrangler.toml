@@ -19,3 +19,7 @@ database_id = "fc69b3f5-9220-4c83-820e-7fcc17925a1a"
 [[r2_buckets]]
 binding = "MAPS"
 bucket_name = "trackmap-maps"
+
+# Shown on the public support, privacy and terms pages.
+[vars]
+SUPPORT_EMAIL = "bushpilotoffline@gmail.com"
