@@ -176,7 +176,7 @@ async function tides(request, url, env) {
     "SELECT (SELECT COALESCE(SUM(n),0) FROM tide_use WHERE day = ?1 AND device = ?2) AS d, " +
     "(SELECT COALESCE(SUM(n),0) FROM tide_use WHERE day LIKE ?3) AS m").bind(day, hash, month + "%").first();
   if (used.d >= perDevice) return json({ error: "Today's tide lookups for this phone are used up. Try again tomorrow." }, 429);
-  if (used.m >= perMonth) return json({ error: "TrackMap's tide lookups for this month are used up." }, 429);
+  if (used.m >= perMonth) return json({ error: "Bushpilot's tide lookups for this month are used up." }, 429);
 
   const q = new URL("https://www.worldtides.info/api/v3");
   q.search = "extremes";

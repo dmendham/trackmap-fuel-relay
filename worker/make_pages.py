@@ -24,13 +24,13 @@ def page(text):
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f"<title>{title}</title><style>{CSS}</style></head><body>{NAV}{''.join(out)}<!--CONTACT--></body></html>")
 
-SUPPORT = """# TrackMap support
-TrackMap is a touring map for Australia, on iPhone, iPad and CarPlay.
+SUPPORT = """# Bushpilot support
+Bushpilot is a touring map for Australia, on iPhone, iPad and CarPlay.
 # Common questions
 - Directions say a state isn't downloaded: open … > Offline downloads and get directions for each state you'll drive in. Wi-Fi is best.
-- The track stopped by itself: TrackMap saves the trip after 30 minutes without moving. Opening it again starts a new one.
-- The track has gaps with the phone in a pocket: set Location to Always for TrackMap in the iPhone's Settings.
-- A map won't import: TrackMap reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself.
+- The track stopped by itself: Bushpilot saves the trip after 30 minutes without moving. Opening it again starts a new one.
+- The track has gaps with the phone in a pocket: set Location to Always for Bushpilot in the iPhone's Settings.
+- A map won't import: Bushpilot reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself.
 - Change or cancel a subscription: open Settings on your iPhone, tap your name, then Subscriptions.
 # A mistake on the map
 Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct at openstreetmap.org.
