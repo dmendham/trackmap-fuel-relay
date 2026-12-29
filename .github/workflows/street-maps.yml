@@ -120,7 +120,8 @@ jobs:
           valhalla_build_tiles -c valhalla.json roads.osm.pbf > build.log 2>&1 || { tail -40 build.log; exit 1; }
           du -sh tiles
           python3 -I maps/check_routing.py valhalla.json
-          python3 -I maps/make_routing_packs.py tiles poly packs "$DATE"
+          # The build date, not the map data's, so phones are offered a rebuild from the same data.
+          python3 -I maps/make_routing_packs.py tiles poly packs "$(date -u +%Y%m%d)"
       - name: Upload the directions packs to R2
         run: python3 -I maps/upload_maps.py packs
         env:
