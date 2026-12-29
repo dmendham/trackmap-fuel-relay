@@ -1,7 +1,7 @@
 // TrackMap fuel price relay, as a Cloudflare Worker.
 //
-// Hourly (cron): fetch NSW, ACT and Tasmanian prices from NSW FuelCheck and store them in
-// KV, split into 4-degree cells so a request only touches the cells near the person.
+// Hourly (cron): fetch NSW, ACT and Tasmanian prices from NSW FuelCheck, Victoria's from Servo
+// Saver and South Australia's from its Fuel Pricing Information Scheme, and store them in KV, split into 4-degree cells so a request only touches the cells near the person.
 // GET  /v1/fuel?lat=..&lon=..  prices within about 500 km; needs the app key header.
 // POST /v1/hello {"new":bool}  counts one active user for this month (no ID kept), so we
 //                              can report monthly active/new/returning users by region,
@@ -13,7 +13,8 @@
 //                              user, so nothing is cached here or shared). Needs the phone's
 //                              X-TrackMap-Device id, used only to limit lookups per phone.
 // /v1/admin/...               uploading map files in parts; needs ADMIN_KEY, not the app key
-// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY, ADMIN_KEY, WORLDTIDES_KEY.
+// Secrets: FUELCHECK_KEY, FUELCHECK_SECRET, APP_KEY, ADMIN_KEY, WORLDTIDES_KEY,
+//          VIC_FUEL_KEY, SA_FUEL_TOKEN.
 // Vars: TIDES_PER_DEVICE_DAY (default 30), TIDES_PER_MONTH (default 18000).
 // Bindings: FUEL (KV), USAGE (D1), MAPS (R2).
 
@@ -23,10 +24,15 @@ const API = "https://api.onegov.nsw.gov.au";
 const STATES = ["NSW", "TAS"];
 const CELL = 4;            // degrees
 const RADIUS_KM = 500;
-const ATTRIBUTION = "Fuel prices: FuelCheck, NSW Government (NSW, ACT and Tasmania); Servo Saver, Service Victoria (Victoria, CC BY 4.0, published a day late)";
+const ATTRIBUTION = "Fuel prices: FuelCheck, NSW Government (NSW, ACT and Tasmania); Servo Saver, Service Victoria (Victoria, CC BY 4.0, published a day late); SA Fuel Pricing Information Scheme: Based on or contains data provided by the State of South Australia (Office of Consumer and Business Services 2021-2023). Copyright of the State of South Australia";
 const VIC_API = "https://api.fuel.service.vic.gov.au/open-data/v1";
 // Victoria's codes to FuelCheck's, which the app uses.
 const VIC_CODES = { DSL: "DL", PDSL: "PDL" };
+const SA_API = "https://fppdirectapi-prod.safuelpricinginformation.com.au";
+const SA_AREA = "countryId=21&geoRegionLevel=3&geoRegionId=4";
+// South Australia's fuel numbers and brand names to FuelCheck's, which the app uses.
+const SA_CODES = { 2: "U91", 12: "E10", 5: "P95", 8: "P98", 3: "DL", 14: "PDL", 4: "LPG", 19: "E85" };
+const SA_BRANDS = { "7 Eleven": "7-Eleven", "Puma Energy": "Puma" };
 
 export default {
   async scheduled(event, env, ctx) {
@@ -258,7 +264,7 @@ async function refresh(env) {
     }
   }
   if (stations.length < 1000) throw new Error(`Only ${stations.length} stations; keeping the last good copy`);
-  stations.push(...await victoria(env));
+  stations.push(...await victoria(env), ...await southAustralia(env));
 
   const cells = {};
   for (const s of stations) {
@@ -314,13 +320,77 @@ async function victoria(env) {
   }
 }
 
+// South Australian prices are live, so fetch them every hour; the list of stations is large
+// and hardly changes, so once a day. If the scheme is down, keep the last good copy.
+async function southAustralia(env) {
+  if (!env.SA_FUEL_TOKEN) return [];   // no access, nothing shown: the State can end it
+  const saved = await env.FUEL.get("sa", { type: "json" });
+  try {
+    const headers = { Authorization: `FPDAPI SubscriberToken=${env.SA_FUEL_TOKEN}`, "Content-Type": "application/json" };
+    let list = await env.FUEL.get("sa-sites", { type: "json" });
+    if (!list || list.fetched < Date.now() - 24 * 3600 * 1000) {
+      try {
+        list = { fetched: Date.now(), sites: await saSites(headers) };
+        await env.FUEL.put("sa-sites", JSON.stringify(list));
+      } catch (e) {
+        if (!list) throw e;
+        console.log(`South Australia's stations: ${e.message}; using the last good list`);
+      }
+    }
+    const d = await get(`${SA_API}/Price/GetSitesPrices?${SA_AREA}`, headers);
+    const prices = {}, updated = {};
+    for (const p of d.SitePrices || []) {
+      const code = SA_CODES[p.FuelId];
+      // Tenths of a cent. 9999 means none to sell; petrol or diesel at 99.9 cents or less, or
+      // LPG under 50, is a placeholder or a slip, and would show as the cheapest around.
+      if (!code || !(p.Price >= (code === "LPG" ? 500 : 1000) && p.Price < 9000)) continue;
+      (prices[p.SiteId] ||= {})[code] = p.Price / 10;
+      if (p.TransactionDateUtc) (updated[p.SiteId] ||= {})[code] = melbourneStamp(p.TransactionDateUtc + "Z");
+    }
+    const stations = [];
+    for (const [id, s] of Object.entries(list.sites)) {
+      // The app keeps "Members only" stations out of the cheapest, as FuelCheck and Victoria name them.
+      const name = s.brand === "Costco" && !/members only/i.test(s.name) ? `${s.name} (Members only)` : s.name;
+      if (prices[id]) stations.push({ ...s, name, state: "SA", prices: prices[id], updated: updated[id] || {} });
+    }
+    if (stations.length < 300) throw new Error(`only ${stations.length} stations`);
+    await env.FUEL.put("sa", JSON.stringify({ stations }));
+    return stations;
+  } catch (e) {
+    console.log(`South Australia: ${e.message}; using the last good copy`);
+    return saved?.stations || [];
+  }
+}
+
+async function saSites(headers) {
+  const [b, r, d] = await Promise.all([
+    get(`${SA_API}/Subscriber/GetCountryBrands?countryId=21`, headers),
+    get(`${SA_API}/Subscriber/GetCountryGeographicRegions?countryId=21`, headers),
+    get(`${SA_API}/Subscriber/GetFullSiteDetails?${SA_AREA}`, headers),
+  ]);
+  const brands = {}, suburbs = {}, sites = {};
+  for (const x of b.Brands || []) brands[x.BrandId] = SA_BRANDS[x.Name] || x.Name;
+  for (const x of r.GeographicRegions || []) if (x.GeoRegionLevel === 1) suburbs[x.GeoRegionId] = x.Name;
+  for (const s of d.S || []) {
+    if (!s.Lat || !s.Lng) continue;
+    const suburb = suburbs[s.G1];
+    sites[s.S] = {
+      name: (s.N || "Service station").trim(), brand: brands[s.B] || "",
+      address: suburb ? `${(s.A || "").trim()}, ${suburb.toUpperCase()} SA ${s.P || ""}`.trim() : (s.A || "").trim(),
+      latitude: round6(s.Lat), longitude: round6(s.Lng),
+    };
+  }
+  if (Object.keys(sites).length < 300) throw new Error(`only ${Object.keys(sites).length} stations listed`);
+  return sites;
+}
+
 // "102 Sydney Street, Kilmore, 3764" → "102 Sydney Street, KILMORE VIC 3764" (FuelCheck's style).
 function vicAddress(a) {
   const m = a.match(/^(.*?),\s*([^,]*[A-Za-z][^,]*?),?\s*(\d{4})$/);
   return m ? `${m[1]}, ${m[2].trim().toUpperCase()} VIC ${m[3]}` : a;
 }
 
-// ISO time → "dd/MM/yyyy HH:mm:ss" in Melbourne time, like FuelCheck's.
+// ISO time → "dd/MM/yyyy HH:mm:ss" in Melbourne (and Sydney) time, like FuelCheck's.
 function melbourneStamp(iso) {
   const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Australia/Melbourne", year: "numeric", month: "2-digit",
     day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
