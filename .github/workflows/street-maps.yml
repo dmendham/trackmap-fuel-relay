@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       only:
-        description: "Run only: maps, lanes (lanes and directions), keepalive, or blank for maps and lanes"
+        description: "Run only: maps, lanes (lanes, places and directions), directions, keepalive, or blank for all"
         required: false
         default: ""
 
@@ -55,7 +55,7 @@ jobs:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
 
   lanes:
-    if: ${{ inputs.only == '' || inputs.only == 'lanes' || github.event_name == 'schedule' }}
+    if: ${{ inputs.only == '' || inputs.only == 'lanes' || inputs.only == 'directions' || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -66,7 +66,7 @@ jobs:
       - name: Install osmium and Valhalla
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
-          pip install -q pyvalhalla==3.9.3
+          pip install -q pyvalhalla==3.9.3 osmium
       - name: Download OpenStreetMap for Australia (about 1 GB)
         # OpenStreetMap France's copy first (Geofabrik can be very slow: 0.1 MB/s seen), the other
         # if it can't be reached or stays under 1.5 MB/s for a minute.
@@ -81,13 +81,16 @@ jobs:
           osmium tags-filter au.osm.pbf w/turn:lanes w/turn:lanes:forward w/turn:lanes:backward -o lanes.osm.pbf --overwrite
           osmium export lanes.osm.pbf -f geojsonseq -o lanes.geojsonseq --overwrite
           python3 -I maps/make_lanes.py lanes.geojsonseq lanes.bin
+          rm lanes.geojsonseq lanes.osm.pbf
           STAMP=$(osmium fileinfo -g header.option.osmosis_replication_timestamp au.osm.pbf || true)
           echo "DATE=$(echo "${STAMP:-$(date -u +%FT)}" | cut -c1-10 | tr -d -)" >> "$GITHUB_ENV"
       - name: Upload to R2
+        if: ${{ inputs.only != 'directions' }}
         run: python3 -I maps/upload_lanes.py lanes.bin "$DATE"
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
       - name: Build and upload the places file
+        if: ${{ inputs.only != 'directions' }}
         # Every named place and street, for searching with no signal (one file, about 42 MB).
         run: |
           pip install -q shapely==2.2.0
@@ -101,6 +104,8 @@ jobs:
       - name: Build the offline directions packs
         # One Valhalla build for all of Australia, then a pack per state (tiles touching
         # the state's Geofabrik boundary), so downloaded packs join at the borders.
+        # First, tracks and unsealed roads get realistic speeds (Valhalla assumes 2 km/h on most
+        # tracks); the build isn't uploaded if check_routing.py's trips look wrong.
         run: |
           mkdir -p poly
           for s in western-australia northern-territory south-australia queensland new-south-wales victoria tasmania; do
@@ -110,8 +115,11 @@ jobs:
           valhalla_build_config --mjolnir-tile-dir $PWD/tiles --mjolnir-tile-extract $PWD/tiles.tar \
             --mjolnir-admin $PWD/admins.sqlite --mjolnir-timezone $PWD/tz.sqlite > valhalla.json
           valhalla_build_admins -c valhalla.json au.osm.pbf
-          valhalla_build_tiles -c valhalla.json au.osm.pbf
+          python3 -I maps/add_speeds.py au.osm.pbf roads.osm.pbf
+          rm au.osm.pbf
+          valhalla_build_tiles -c valhalla.json roads.osm.pbf > build.log 2>&1 || { tail -40 build.log; exit 1; }
           du -sh tiles
+          python3 -I maps/check_routing.py valhalla.json
           python3 -I maps/make_routing_packs.py tiles poly packs "$DATE"
       - name: Upload the directions packs to R2
         run: python3 -I maps/upload_maps.py packs
