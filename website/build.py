@@ -130,7 +130,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks, places and imported maps</li><li>Peaks, towns and “What’s here?”</li></ul></div>
 <div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, including along your route</li></ul>
 <p style="margin-top:22px">Monthly or yearly, with one month free for new subscribers.</p></div></div>
-<p style="margin-top:26px">No account, no ads and no tracking. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
+<p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
 </main>"""
 
 TEXT_CSS = "header{background:var(--sky)}main{max-width:760px;margin:auto;padding:clamp(36px,6vw,72px) 20px}main h1{font-size:clamp(32px,5vw,46px);margin-bottom:20px}main h2{font-size:23px;letter-spacing:0;margin:36px 0 10px}main p{margin:10px 0}main ul{padding-left:22px}main li{margin:7px 0}"
