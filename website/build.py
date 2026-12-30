@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the website into public/. The terms and privacy pages come from the same text files
 the app shows. Usage: python3 build.py ~/Developer/TrackMap/TrackMap"""
-import html, os, subprocess, sys
+import html, os, re, subprocess, sys
 
 app = os.path.expanduser(sys.argv[1])
 here = os.path.dirname(os.path.abspath(__file__))
@@ -268,11 +268,13 @@ Something not working, or a question? Email us and say which iPhone or iPad you 
 Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct at openstreetmap.org.
 """
 contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
+# Left off the website until GPS sharing is in the released app: then delete this line.
+PRIVACY = re.sub(r"# Sharing GPS with an iPad\n.*?(?=\n# )", "", open(app + "/Privacy.txt").read(), flags=re.S)
 def doc(src): return f"{head()}<main>{text(src)}</main>"
 pages = {
     "index": shell("BushPilot: touring maps for Australia", "Touring maps for iPhone, iPad and CarPlay that show you the country you’re travelling through, even when the signal runs out.", home, HOME_CSS),
     "support": shell("BushPilot support", "Help with BushPilot, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
-    "privacy": shell("BushPilot privacy policy", "What BushPilot does and doesn’t do with your data.", doc(open(app + "/Privacy.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
+    "privacy": shell("BushPilot privacy policy", "What BushPilot does and doesn’t do with your data.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
     "maps": shell("The maps in BushPilot, and where they come from", "The maps that come with BushPilot, free government maps to add, maps you can buy separately, and the formats you can import.", MAPS, MAPS_CSS, "/maps"),
     "404": shell("Page not found", "That page isn’t here.", f'{head()}<main><h1>Off the map</h1><p>There’s no page here. <a href="/">Go to BushPilot’s home page</a></p></main>', TEXT_CSS, "/404"),
