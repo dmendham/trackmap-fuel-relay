@@ -88,7 +88,7 @@ SCENE = f"""<svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidY
 <path fill="#5B1F0E" d="M0 842C260 780 520 776 780 796S1240 850 1440 812V900H0Z"/>
 <path fill="#F58A2E" d="M606 787H630C720 812 540 830 566 858C580 874 640 880 640 900H440C440 874 420 846 500 824C570 806 620 800 606 787Z"/>
 <g transform="translate(690 560) rotate(-10) scale(.24)">{EAGLE}</g></svg>"""
-NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a href="/maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
+NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a class="wide" href="/#walks">Walks</a><a href="/maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
 
 def shell(title, about, body, extra="", path="/"):
     return f"""<!DOCTYPE html>
@@ -101,7 +101,7 @@ def shell(title, about, body, extra="", path="/"):
 <style>{CSS}{extra}</style></head><body>
 {body}
 <footer class="band dark"><div class="in"><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
-<p class="small">Maps and data in the pictures: AUSTopo and the 1:1&nbsp;000&nbsp;000 map (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
+<p class="small">Maps and data in the pictures: AUSTopo and the 1:1&nbsp;000&nbsp;000 map (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
 <p class="small">Apple, iPhone, iPad and CarPlay are trademarks of Apple Inc., registered in the US and other countries. App Store is a service mark of Apple Inc.</p></div></footer>
 </body></html>
 """
@@ -133,6 +133,15 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div><h3>Ask “What’s here?”</h3><p>Hold a finger on the map for the weather, tides, soil, climate and who manages the land.</p></div>
 <div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your phone. Or follow a GPX track, or your own track back the way you came.</p></div>
 </div></div></div></section>
+<section class="band" id="walks"><div class="in plan"><div><h2>Leave the car and follow a track</h2>
+<p class="lead">Touch a walking track to see where it goes, then follow it with turns, distance to go and your position on the map. Going somewhere new? BushPilot can direct you to the start first.</p>
+<div class="list">
+<div><h3>Paths already on the map</h3><p>Walking paths across Australia from OpenStreetMap. Touch one on the street map to follow it.</p></div>
+<div><h3>National park tracks</h3><p>About 6,500 park tracks and track sections in NSW and South Australia are built in, with their length and, where the park lists it, the grade.</p></div>
+<div><h3>Tracks you find online</h3><p>Walking clubs, park websites and other walkers share tracks as GPX or KML files. Import one and follow it.</p></div>
+<div><h3>Your own</h3><p>Record a walk, keep it, and follow it again or back the way you came.</p></div></div>
+<p class="note">Tracks close and signs move. Check with the park before you go, and follow the markers on the ground.</p></div>
+{shot("phone-walk", "The Grand Canyon Walking Track in the Blue Mountains highlighted on a topographic map, with its grade, its length of 4.1 km and a button to follow it", 1431, lazy=LAZY)}</div></section>
 <section class="band maps" id="maps"><div class="in"><h2>Any map, from your paddock to the planet</h2>
 <p class="lead">Use the clean street map to get through the city. Out bush, stay with it or switch to a topographic map, and step between maps of the same place as you go. <a href="/maps">See every map and where it comes from</a></p>
 <ul class="scales">
@@ -155,7 +164,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
 <section class="band" id="plus"><div class="in"><h2>Start free. Add Plus when you travel.</h2><div class="price">
 <div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks, places and imported maps</li><li>Peaks, towns and “What’s here?”</li></ul></div>
-<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, and the trip plan</li></ul>
+<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal, including along walking tracks</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, and the trip plan</li></ul>
 <p style="margin-top:22px">Monthly or yearly, with one month free for new subscribers.</p></div></div>
 <p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
 </main>"""
@@ -184,7 +193,7 @@ def rows(*items):
 MAPS = f"""{head()}<main>
 <section class="band top"><div class="in"><h1>The maps, and where they come from</h1>
 <p>BushPilot opens with maps of the whole country. You can add free government maps from inside the app, bring maps you’ve bought elsewhere, or line up a photo of a paper one.</p>
-<nav class="jump" aria-label="On this page"><a href="#included">In the app</a><a href="#here">From “What’s here?”</a><a href="#buy">Sold separately</a><a href="#import">Any other map</a><a href="#overlays">Overlays</a></nav></div></section>
+<nav class="jump" aria-label="On this page"><a href="#included">In the app</a><a href="#here">From “What’s here?”</a><a href="#buy">Sold separately</a><a href="#import">Any other map</a><a href="#overlays">Overlays</a><a href="#walks">Walking tracks</a></nav></div></section>
 <section class="band" id="included"><div class="in with"><div><h2>Ready when you open the app</h2>
 <p class="lead">These three show wherever you have a signal, with nothing to set up.</p>
 {rows(
@@ -237,6 +246,16 @@ MAPS = f"""{head()}<main>
 ("Reserves, parks and Crown land", "Named areas you can tap to see what they are and who manages them. Drawn with land tenure.", "State and territory governments"),
 ("Soil", "Estimates of what’s underfoot.", '<a href="https://www.csiro.au/soil-and-landscape-grid">Soil and Landscape Grid</a>, CSIRO and TERN'),
 ("Climate", "Average rainfall from 1991 to 2020.", '<a href="https://www.longpaddock.qld.gov.au/silo/">SILO</a>, State of Queensland'))}</div></section>
+<section class="band" id="walks"><div class="in with"><div><h2>Walking tracks to follow</h2>
+<p class="lead">Touch a track, then choose to follow it from where you are or drive to its start first. Seeing and importing tracks is free; following them is part of BushPilot Plus.</p>
+{rows(
+("Paths on the street map", "Walking paths, bush tracks and fire trails right across Australia.", '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
+("NSW park tracks", "About 4,000 tracks and track sections, drawn over any map. Many link to the park’s own page for the walk.", '<a href="https://datasets.seed.nsw.gov.au/dataset/asset-infrastructure-track-section8bfcf">NSW National Parks and Wildlife Service</a>'),
+("South Australian park trails", "About 2,500 trails and trail sections, drawn over any map.", "SA Department for Environment and Water (CC BY 3.0 AU)"),
+("Tracks from the internet", "GPX or KML files from walking clubs, park websites and track-sharing sites. Import them the same way as a map. Tracks from a GPX file can be followed in either direction.", "Whoever shared it, so check it’s recent"),
+("Your own tracks", "Walks and drives you recorded. Follow one again, or back the way you came.", "You"))}
+<p class="after">Track lines can be a few metres out, and tracks close. Check with the park before you go, and follow the signs on the ground.</p></div>
+{shot("phone-walk", "The Grand Canyon Walking Track in the Blue Mountains, with its grade and length", 1431, lazy=LAZY)}</div></section>
 </main>"""
 
 TEXT_CSS = "header{background:var(--sky)}main{max-width:760px;margin:auto;padding:clamp(36px,6vw,72px) 20px}main h1{font-size:clamp(32px,5vw,46px);margin-bottom:20px}main h2{font-size:23px;letter-spacing:0;margin:36px 0 10px}main p{margin:10px 0}main ul{padding-left:22px}main li{margin:7px 0}"
