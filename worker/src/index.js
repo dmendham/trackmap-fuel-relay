@@ -165,6 +165,11 @@ async function admin(request, url, env) {
 // Tides: passed straight through to WorldTides with TrackMap's key. Limits stop one phone,
 // or a leaked app key, spending the month's credits. The device id is a random number the
 // app makes once; only a one-way hash of it is stored, for the day, with a count.
+// Stations whose WorldTides predictions are plainly wrong: checked on 30 December 2026 against
+// WorldTides' own tide model and the neighbouring stations, North West Solitary Island ran
+// about 40 minutes early and Noosa Head about 90. The model is used near them instead.
+const BAD_TIDE_STATIONS = ["North West Solitary Island", "Noosa Head"];
+
 async function tides(request, url, env) {
   if (!env.WORLDTIDES_KEY) return json({ error: "Tides aren't set up on the server." }, 503);
   const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
@@ -193,14 +198,23 @@ async function tides(request, url, env) {
     if (v && /^[A-Za-z0-9.-]{1,16}$/.test(v)) q.searchParams.set(k, v);
   }
   q.searchParams.set("key", env.WORLDTIDES_KEY);
-  const r = await fetch(q, { headers: { "User-Agent": "TrackMap-relay/2.0" } });
-  const body = await r.text();
-  let credits = 0;
-  try { credits = Number(JSON.parse(body).callCount) || 0; } catch {}
+  const ask = async () => {
+    const r = await fetch(q, { headers: { "User-Agent": "TrackMap-relay/2.0" } });
+    const body = await r.text();
+    let data = {};
+    try { data = JSON.parse(body) || {}; } catch {}
+    return { status: r.status, body, station: data.station, credits: Number(data.callCount) || 0 };
+  };
+  let answer = await ask(), credits = answer.credits;
+  if (BAD_TIDE_STATIONS.includes(answer.station)) {
+    q.searchParams.set("stationDistance", "0");
+    answer = await ask();
+    credits += answer.credits;
+  }
   await env.USAGE.prepare(
     "INSERT INTO tide_use (day, device, n, credits) VALUES (?1, ?2, 1, ?3) " +
     "ON CONFLICT (day, device) DO UPDATE SET n = n + 1, credits = credits + ?3").bind(day, hash, credits).run();
-  return new Response(body, { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
+  return new Response(answer.body, { status: answer.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
 }
 
 // Per-phone tide counts are only needed on the day. After two days they are folded into one
