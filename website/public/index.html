@@ -30,7 +30,7 @@ header a:not(.logo){padding:10px 0;text-decoration:none}header a:not(.logo):hove
 .small{font-size:14px}
 footer{background:var(--dark);color:#f3dcc0}footer .in{display:grid;gap:18px}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 26px}footer nav a{padding:8px 0}
-@media(max-width:520px){header .logo{flex-basis:100%}}
+@media(max-width:520px){header .logo{flex-basis:100%}header .wide{display:none}}
 
 .hero{position:relative;background:var(--sky);overflow:hidden}
 .hero header{position:relative;z-index:2}
@@ -48,6 +48,13 @@ figcaption{margin-top:12px;opacity:.85}
 .two .phone:nth-child(2){margin-top:70px}
 .list{display:grid;gap:26px;margin-top:30px}
 .maps{background:var(--sun)}
+.scales{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px clamp(14px,2.4vw,34px);margin:40px 0 0;padding:0;list-style:none}
+.scales .phone{border-width:7px;border-radius:32px;margin-bottom:18px}.scales .phone img{border-radius:25px;width:100%}
+.lead{font-size:clamp(18px,1.6vw,20px);max-width:38em;margin-top:18px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,80px);align-items:center}
+.plan figure{margin:36px 0 0}.plan figure img{border-radius:22px;border:8px solid #1b0f0b;width:100%}
+.land{background:#e3ead0}.land .in{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center}
+.note{border-left:4px solid var(--mid);padding-left:16px;margin-top:28px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 4vw;margin-top:36px}
 .cols>div{border-top:4px solid var(--mid);padding-top:16px}
 .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:36px;border-radius:26px;overflow:hidden}
@@ -60,6 +67,8 @@ figcaption{margin-top:12px;opacity:.85}
  .words{padding-bottom:0}.pitch .phone{width:min(270px,74vw);margin:14px auto -120px}
  .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.two .text{grid-column:1/-1;order:-1}
  .two .phone{border-width:6px;border-radius:30px}.two .phone img{border-radius:25px}.two .phone:nth-child(2){margin-top:0}
+ .plan,.land .in{grid-template-columns:minmax(0,1fr)}.plan>.phone,.land .phone{width:min(290px,80vw);margin:auto}.land .phone{order:1}
+ .scales{grid-template-columns:repeat(2,minmax(0,1fr))}.scales .phone{border-width:5px;border-radius:26px}.scales .phone img{border-radius:22px}
  .cols{grid-template-columns:minmax(0,1fr)}header{gap:0 20px}
  .car img{border-width:6px;border-radius:18px}
 }
@@ -71,7 +80,7 @@ figcaption{margin-top:12px;opacity:.85}
 <path fill="#96391A" d="M0 780L190 716L380 772L600 700L820 772L1050 706L1260 770L1440 724V900H0Z"/>
 <path fill="#5B1F0E" d="M0 842C260 780 520 776 780 796S1240 850 1440 812V900H0Z"/>
 <path fill="#F58A2E" d="M606 787H630C720 812 540 830 566 858C580 874 640 880 640 900H440C440 874 420 846 500 824C570 806 620 800 606 787Z"/>
-<g transform="translate(690 560) rotate(-10) scale(.24)"><path fill="#2A1712" d="M0 -150 C30 -150 44 -122 42 -84 C150 -128 268 -182 392 -150 C440 -138 478 -112 512 -66 L436 -82 L522 6 L428 -34 L492 70 L392 14 L420 92 C352 34 190 36 72 72 C64 110 54 136 46 156 L96 262 L0 330ZM0 -150 C-30 -150 -44 -122 -42 -84 C-150 -128 -268 -182 -392 -150 C-440 -138 -478 -112 -512 -66 L-436 -82 L-522 6 L-428 -34 L-492 70 L-392 14 L-420 92 C-352 34 -190 36 -72 72 C-64 110 -54 136 -46 156 L-96 262 L0 330Z"/><path fill="#F4EBDC" d="M-20 -140C-18 -160 -4 -176 14 -176C10 -166 16 -152 20 -140C8 -148 -8 -148 -20 -140Z"/></g></svg><header><a class="logo" href="/"><img src="/icon.svg" alt="" width="40" height="40">BushPilot</a><a href="/#carplay">CarPlay</a><a href="/#maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a></header>
+<g transform="translate(690 560) rotate(-10) scale(.24)"><path fill="#2A1712" d="M0 -150 C30 -150 44 -122 42 -84 C150 -128 268 -182 392 -150 C440 -138 478 -112 512 -66 L436 -82 L522 6 L428 -34 L492 70 L392 14 L420 92 C352 34 190 36 72 72 C64 110 54 136 46 156 L96 262 L0 330ZM0 -150 C-30 -150 -44 -122 -42 -84 C-150 -128 -268 -182 -392 -150 C-440 -138 -478 -112 -512 -66 L-436 -82 L-522 6 L-428 -34 L-492 70 L-392 14 L-420 92 C-352 34 -190 36 -72 72 C-64 110 -54 136 -46 156 L-96 262 L0 330Z"/><path fill="#F4EBDC" d="M-20 -140C-18 -160 -4 -176 14 -176C10 -166 16 -152 20 -140C8 -148 -8 -148 -20 -140Z"/></g></svg><header><a class="logo" href="/"><img src="/icon.svg" alt="" width="40" height="40">BushPilot</a><a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a href="/#maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a></header>
 <div class="pitch"><div class="words"><h1>See what’s over the next ridge</h1>
 <p>Most maps give you a line to follow. BushPilot shows you the country you’re travelling through: the peaks, gorges and lookouts around you, the towns nearby, and what’s at any spot you touch, even when the signal runs out.</p>
 <span class="soon">Coming soon to iPhone, iPad and CarPlay</span></div>
@@ -79,28 +88,45 @@ figcaption{margin-top:12px;opacity:.85}
 <main>
 <section class="band dark" id="carplay"><div class="in car"><div class="top"><h2>Built for CarPlay</h2>
 <p>A full moving map on your car’s screen, not just the road ahead. Follow directions, search, and check the weather, fuel and your trip plan without picking up your phone.</p></div>
-<figure><img src="/car.webp" width="1600" height="743" alt="The car map near Thredbo, showing speed and elevation over a topographic map"><figcaption class="small">The map as drawn for the car. CarPlay adds its own buttons and turn card.</figcaption></figure></div></section>
-<section class="band"><div class="in two"><div class="phone"><img src="/phone-directions.webp" width="660" height="1434" alt="Directions drawn over the topographic map near Thredbo"></div><div class="phone"><img src="/phone-here.webp" width="660" height="1434" alt="What’s here: the next 12 hours of weather and the land tenure for a spot on the map"></div>
+<figure><img src="/car.webp" width="1402" height="552" alt="BushPilot in CarPlay: a turn card and the route north from Barrengarry over a topographic map, with speed and elevation"><figcaption class="small">Climbing out of Kangaroo Valley, NSW, in CarPlay. A staged trip.</figcaption></figure></div></section>
+<section class="band" id="plan"><div class="in plan"><div><h2>A trip plan that knows when you’ll get there</h2>
+<p class="lead">Pick a destination and BushPilot lists the towns on the way. Each one shows when you’ll arrive, the weather at that hour and the cheapest fuel in town, where prices are published. By the sea, it shows the tide too.</p>
+<p class="lead">Stop for a long lunch and the times and forecasts move with you. Leaving tomorrow? Choose the time and see the day before you set off.</p>
+<figure><img src="/car-plan.webp" width="1402" height="514" loading="lazy" alt="The trip plan in CarPlay, from Frederickton to Woodburn, with arrival times, weather, fuel prices and high tides"><figcaption class="small">The same plan on the car’s screen.</figcaption></figure></div>
+<div class="phone"><img src="/phone-plan.webp" width="660" height="1431" alt="The trip plan on an iPhone: arrival time, weather, cheapest fuel and tide for Woolgoolga, Tucabia and Maclean" loading="lazy"></div></div></section>
+<section class="band dark"><div class="in two"><div class="phone"><img src="/phone-directions.webp" width="660" height="1434" alt="Directions drawn over the topographic map near Thredbo"></div><div class="phone"><img src="/phone-here.webp" width="660" height="1434" alt="What’s here: the next 12 hours of weather and the land tenure for a spot on the map"></div>
 <div class="text"><h2>Read the landscape as you go</h2><div class="list">
 <div><h3>Know what you’re looking at</h3><p>The nearest peaks, waterfalls, caves and lookouts by name, each with an arrow pointing the way.</p></div>
 <div><h3>Ask “What’s here?”</h3><p>Hold a finger on the map for the weather, tides, soil, climate and who manages the land.</p></div>
 <div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your phone. Or follow a GPX track, or your own track back the way you came.</p></div>
 </div></div></div></section>
-<section class="band maps" id="maps"><div class="in"><h2>Maps for the bush and the highway</h2><div class="cols">
-<div><h3>Topographic maps</h3><p>Geoscience Australia maps of the whole country, state maps for Tasmania and Queensland, and government map sheets to download, including NSW 1:25 000.</p></div>
-<div><h3>Your own maps</h3><p>Import GeoTIFF, GeoPDF, OziExplorer and MBTiles maps, or take a picture of a paper map and line it up yourself.</p></div>
-<div><h3>Street maps by state</h3><p>Roads and towns, kept on your phone for when coverage drops out.</p></div>
+<section class="band maps" id="maps"><div class="in"><h2>Any map, from your paddock to the planet</h2>
+<p class="lead">Use the clean street map to get through the city. Out bush, stay with it or switch to a topographic map, and step between maps of the same place as you go.</p>
+<ul class="scales">
+<li><div class="phone"><img src="/map-city.webp" width="560" height="1214" alt="The street map in central Sydney" loading="lazy"></div><h3>City streets</h3><p>A sharp vector map with streets, buildings and transport.</p></li>
+<li><div class="phone"><img src="/map-million.webp" width="560" height="1214" alt="A 1:1 000 000 map of the Blue Mountains" loading="lazy"></div><h3>The big picture</h3><p>The Blue Mountains at 1:1&nbsp;000&nbsp;000, for seeing how the country fits together.</p></li>
+<li><div class="phone"><img src="/map-state.webp" width="560" height="1214" alt="The Tasmanian topographic map at Cradle Mountain" loading="lazy"></div><h3>State maps</h3><p>Cradle Mountain on Tasmania’s own topographic map.</p></li>
+<li><div class="phone"><img src="/map-detail.webp" width="560" height="1214" alt="A 1:25 000 map of Katoomba and the Three Sisters" loading="lazy"></div><h3>Close detail</h3><p>Katoomba at 1:25&nbsp;000, with walking tracks, lookouts and cliff lines.</p></li>
+</ul><div class="cols">
+<div><h3>Good maps built in</h3><p>Street and topographic maps are ready when you open the app. Add Geoscience Australia maps of the whole country, or government sheets for the spot you’re looking at.</p></div>
+<div><h3>Bring your own</h3><p>A farm plan, an old parish map or a map of the world: import GeoTIFF, GeoPDF, OziExplorer and MBTiles files, or line up a photo of a paper map yourself.</p></div>
+<div><h3>There without a signal</h3><p>Downloaded and imported maps stay on your phone, along with street maps for each state.</p></div>
 <div><h3>Fuel and charging</h3><p>Fuel prices in WA, SA, NSW, the ACT, Tasmania and Victoria, and EV chargers around Australia.</p></div>
 <div><h3>The road ahead</h3><p>Weather for when you’ll reach each town, plus known gates and NSW park closures along your route.</p></div>
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
 </div></div></section>
+<section class="band land" id="land"><div class="in"><div class="phone"><img src="/phone-land.webp" width="660" height="1431" alt="Public land near Nundle, NSW: Sheeba Dam Reserve and Ben Halls Gap National Park coloured and named on a topographic map" loading="lazy"></div>
+<div><h2>Find the public land worth exploring</h2>
+<p class="lead">Turn on the land layer and many of Australia’s national parks, nature reserves and Crown land reserves stand out in colour, with their names on the map.</p>
+<p class="lead">Hold a finger on one to see what it is and who manages it. It’s an easy way to notice the little reserve by the river that you’d otherwise drive straight past.</p>
+<p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
 <section class="band" id="plus"><div class="in"><h2>Start free. Add Plus when you travel.</h2><div class="price">
 <div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks, places and imported maps</li><li>Peaks, towns and “What’s here?”</li></ul></div>
-<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, including along your route</li></ul>
+<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, and the trip plan</li></ul>
 <p style="margin-top:22px">Monthly or yearly, with one month free for new subscribers.</p></div></div>
 <p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
 </main>
 <footer class="band dark"><div class="in"><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:bushpilotoffline@gmail.com">bushpilotoffline@gmail.com</a></nav>
-<p class="small">Topographic maps in the pictures: AUSTopo, © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
+<p class="small">Maps and data in the pictures: AUSTopo and the 1:1&nbsp;000&nbsp;000 map (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
 <p class="small">Apple, iPhone, iPad and CarPlay are trademarks of Apple Inc., registered in the US and other countries. App Store is a service mark of Apple Inc.</p></div></footer>
 </body></html>
