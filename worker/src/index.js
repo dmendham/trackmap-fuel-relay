@@ -167,8 +167,9 @@ async function admin(request, url, env) {
 // app makes once; only a one-way hash of it is stored, for the day, with a count.
 // Stations whose WorldTides predictions are plainly wrong: checked on 30 December 2026 against
 // WorldTides' own tide model and the neighbouring stations, North West Solitary Island ran
-// about 40 minutes early and Noosa Head about 90. The model is used near them instead.
-const BAD_TIDE_STATIONS = ["North West Solitary Island", "Noosa Head"];
+// about 40 minutes early, Noosa Head about 90 and Cape Sorell about 100. The model is used near
+// them instead. (Elsewhere the stations are better than the model, above all in bays and gulfs.)
+const BAD_TIDE_STATIONS = ["North West Solitary Island", "Noosa Head", "Cape Sorell (Off)"];
 
 async function tides(request, url, env) {
   if (!env.WORLDTIDES_KEY) return json({ error: "Tides aren't set up on the server." }, 503);
