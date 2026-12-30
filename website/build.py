@@ -88,7 +88,7 @@ SCENE = f"""<svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidY
 <path fill="#5B1F0E" d="M0 842C260 780 520 776 780 796S1240 850 1440 812V900H0Z"/>
 <path fill="#F58A2E" d="M606 787H630C720 812 540 830 566 858C580 874 640 880 640 900H440C440 874 420 846 500 824C570 806 620 800 606 787Z"/>
 <g transform="translate(690 560) rotate(-10) scale(.24)">{EAGLE}</g></svg>"""
-NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a href="/#maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
+NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a href="/maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
 
 def shell(title, about, body, extra="", path="/"):
     return f"""<!DOCTYPE html>
@@ -134,7 +134,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your phone. Or follow a GPX track, or your own track back the way you came.</p></div>
 </div></div></div></section>
 <section class="band maps" id="maps"><div class="in"><h2>Any map, from your paddock to the planet</h2>
-<p class="lead">Use the clean street map to get through the city. Out bush, stay with it or switch to a topographic map, and step between maps of the same place as you go.</p>
+<p class="lead">Use the clean street map to get through the city. Out bush, stay with it or switch to a topographic map, and step between maps of the same place as you go. <a href="/maps">See every map and where it comes from</a></p>
 <ul class="scales">
 <li>{shot("map-city", "The street map in central Sydney", 1214, 560, LAZY)}<h3>City streets</h3><p>A sharp vector map with streets, buildings and transport.</p></li>
 <li>{shot("map-million", "A 1:1 000 000 map of the Blue Mountains", 1214, 560, LAZY)}<h3>The big picture</h3><p>The Blue Mountains at 1:1&nbsp;000&nbsp;000, for seeing how the country fits together.</p></li>
@@ -160,6 +160,85 @@ home = f"""<div class="hero">{SCENE}{head()}
 <p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
 </main>"""
 
+MAPS_CSS = """
+header{background:var(--sky)}
+.top{background:var(--sun)}.top p{font-size:clamp(18px,1.6vw,20px);max-width:38em;margin-top:18px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:22px;font-weight:600}.jump a{padding:8px 0}
+.lead{max-width:40em;margin-top:14px}
+.rows{margin:30px 0 0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,14em);gap:6px clamp(20px,4vw,56px);padding:20px 0;border-top:1px solid #2a171233}
+.rows h3{margin:0}.rows span{display:block}
+.src{font-size:15px}
+.with{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:clamp(28px,5vw,72px);align-items:start}
+.with .phone{border-width:7px;border-radius:32px}.with .phone img{border-radius:25px;width:100%}
+.here{background:#fdeed3}
+.dark .rows li{border-color:#fdeed344}
+.halves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px clamp(28px,5vw,72px);margin-top:30px}
+.halves ul{margin:8px 0 0;padding-left:20px}.halves li{margin:7px 0}
+.after{max-width:44em;margin-top:24px}
+@media(max-width:820px){.rows li,.with,.halves{grid-template-columns:minmax(0,1fr)}.with .phone{width:min(230px,70vw);margin:0 auto}}
+"""
+def rows(*items):
+    return '<ul class="rows">' + "".join(f'<li><h3>{n}</h3><p>{t}</p><p class="src">{c}</p></li>' for n, t, c in items) + "</ul>"
+
+MAPS = f"""{head()}<main>
+<section class="band top"><div class="in"><h1>The maps, and where they come from</h1>
+<p>BushPilot opens with maps of the whole country. You can add free government maps from inside the app, bring maps you’ve bought elsewhere, or line up a photo of a paper one.</p>
+<nav class="jump" aria-label="On this page"><a href="#included">In the app</a><a href="#here">From “What’s here?”</a><a href="#buy">Sold separately</a><a href="#import">Any other map</a><a href="#overlays">Overlays</a></nav></div></section>
+<section class="band" id="included"><div class="in with"><div><h2>Ready when you open the app</h2>
+<p class="lead">These three show wherever you have a signal, with nothing to set up.</p>
+{rows(
+("Street map", "A sharp vector map of streets, buildings, tracks and paths. It stays clear at any zoom.", '<a href="https://openfreemap.org/">OpenFreeMap</a>, from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'),
+("Topographic map", "Contours, hill shading, tracks and creeks.", '<a href="https://opentopomap.org/about">OpenTopoMap</a>, from OpenStreetMap and SRTM heights'),
+("Aerial view", "Satellite and aerial photos, for planning on your iPhone or iPad. It isn’t shown in CarPlay.", "Apple Maps"))}
+<h2 style="margin-top:56px">Download a state for offline use</h2>
+<p class="lead">Found under Offline downloads. Get them on Wi-Fi before you leave, and they work with no signal. Downloads are part of BushPilot Plus.</p>
+{rows(
+("Street map", "Every state and territory, one at a time. From about 90 MB for the NT to 560 MB for NSW.", "OpenFreeMap, from OpenStreetMap"),
+("AUSTopo 1:250&nbsp;000", "The national touring map, covering every state and territory. From about 95 MB for Tasmania to 1.2 GB for WA.", '<a href="https://www.ga.gov.au/scientific-topics/national-location-information/topographic-maps">Geoscience Australia</a>'),
+("Tasmania’s topographic map", "The whole state in close detail, with contours, walking tracks and creeks. About 920 MB.", '<a href="https://www.thelist.tas.gov.au">theLIST</a>, State of Tasmania'),
+("Queensland’s topographic map", "The whole state, with contours, tracks, creeks and parks, plus the reefs and islands. About 980 MB.", "State of Queensland"))}
+</div>
+{shot("map-state", "Tasmania’s topographic map at Cradle Mountain", 1214, 560)}</div></section>
+<section class="band here" id="here"><div class="in with"><div><h2>Free sheets for the spot you touch</h2>
+<p class="lead">Hold a finger on the map, open “What’s here?” and choose Maps to download. BushPilot lists the government map sheets that cover that spot. They come straight from the publisher to your phone, already in position. Adding them is part of BushPilot Plus.</p>
+{rows(
+("NSW and the ACT", "1:25&nbsp;000, 1:50&nbsp;000 and 1:100&nbsp;000 sheets, about 1,100 in all. The most detailed ones cover the more settled parts of the state.", '<a href="https://portal.spatial.nsw.gov.au">NSW Spatial Services</a>'),
+("Queensland", "QTopo sheets at 1:25&nbsp;000, 1:50&nbsp;000 and 1:100&nbsp;000, where the state publishes them.", '<a href="https://qtopo.information.qld.gov.au/">QTopo</a>, State of Queensland'),
+("National 1:50&nbsp;000 and 1:100&nbsp;000", "About 4,100 scanned sheets from around Australia. They’re full of detail, but many are decades old, so roads and tracks may have changed.", "Geoscience Australia"),
+("National 1:1&nbsp;000&nbsp;000", "49 sheets covering all of Australia, for seeing how the country fits together.", "Geoscience Australia"))}</div>
+{shot("map-detail", "A 1:25 000 NSW map of Katoomba and the Three Sisters", 1214, 560, LAZY)}</div></section>
+<section class="band" id="buy"><div class="in"><h2>Maps you can buy separately</h2>
+<p class="lead">These come from their own publishers, not from us, and we earn nothing from the links. Buy the digital file, save it to your iPhone or iPad, then import it. Importing is free.</p>
+{rows(
+("Tasmania: TASMAP", "Digital maps at scales from 1:25&nbsp;000 to 1:500&nbsp;000, plus national park and walking maps. Each purchase includes a GeoTIFF and a GeoPDF; either can be imported.", '<a href="https://tasmapshop.au">TASMAP shop</a><br><a href="https://tasmapshop.au/collections/1-25-0000-topographic-cadastral-maps">1:25&nbsp;000 maps</a><br><a href="https://tasmapshop.au/collections/national-park-walk-recreation">Park and walking maps</a>'),
+("Victoria: Vicmap", "More than 10,000 topographic maps of the state, or make your own for any spot in Victoria. Choose the digital version, which is a GeoPDF.", '<a href="https://vicmaptopo.land.vic.gov.au/">Vicmap Topographic Maps Online</a><br><a href="https://www.land.vic.gov.au/maps-and-spatial/maps/how-to-access-a-map">How to choose a map</a>'),
+("Western Australia: Landgate", "Topographic maps in several scales, ordered by form. Ask which digital formats they offer before you buy.", '<a href="https://www.landgate.wa.gov.au/location-data-and-services/maps/topographic-maps/">Landgate topographic maps</a>'),
+("South Australia: Mapland", "1:50&nbsp;000 topographic maps of the farming and settled areas. Ask which digital formats they offer before you buy.", '<a href="https://www.environment.sa.gov.au/topics/science/mapland/maps/topographic-cadastral">Mapland topographic maps</a>'))}
+<p class="after">Some maps are sold only for use inside another company’s app, such as ExplorOz’s EOTopo in its Traveller app. Those can’t be brought into BushPilot, so check that you’ll get a file in one of the formats below.</p></div></section>
+<section class="band dark" id="import"><div class="in"><h2>Any other map, if the format fits</h2>
+<p class="lead">A farm plan, a club map, an old parish map or a map of somewhere overseas. Choose My maps, then Import maps, and pick the file from your device or iCloud Drive.</p>
+<div class="halves">
+<div><h3>Goes straight in</h3><ul><li>GeoTIFF</li><li>GeoPDF</li><li>OziExplorer: the .map file with its picture (JPG, PNG, BMP, TIFF or OZF2)</li><li>MBTiles made of pictures</li><li>JPG, PNG or TIFF with a world file</li><li>KMZ and KML picture overlays</li></ul></div>
+<div><h3>Line it up yourself</h3><ul><li>A photo of a paper map or a trackhead sign</li><li>A scan or screenshot</li><li>An ordinary PDF with no position in it</li></ul><p style="margin-top:10px">Match a few points on the picture to the same points on the map, and BushPilot places it for you.</p></div>
+<div><h3>Needs converting first</h3><ul><li>ECW and MrSID</li><li>OziExplorer OZF3 and OZF4</li><li>Vector MBTiles</li></ul><p style="margin-top:10px">A few overseas maps use a grid BushPilot doesn’t know. Free software such as <a href="https://qgis.org">QGIS</a> can convert most of these on a computer.</p></div>
+</div>
+<p class="after">Imported maps stay on your device. Use them under their publisher’s terms, and remember that an old map shows old roads.</p></div></section>
+<section class="band here" id="overlays"><div class="in"><h2>Lay your own information on top</h2>
+<p class="lead">Overlays draw over whichever map you’re using: a friend’s track, a list of campsites, a property boundary. Bring them in the same way, with Import maps. It’s free.</p>
+{rows(
+("GPX", "Tracks, routes and waypoints. Tracks and routes go into Tracks, ready to follow either way. Waypoints go into Places.", "From GPS units, watches and other mapping apps"),
+("KML and KMZ", "Points, lines and areas, or a picture laid over the map.", "From Google Earth and many council and park websites"),
+("GeoJSON", "Points, lines and areas.", "From mapping software and open data websites"))}
+<p class="after">Tap a point, line or area to see its details. You can change a layer’s colour, rename it or hide it.</p>
+<h2 style="margin-top:56px">Overlays already in the app</h2>
+{rows(
+("Land tenure", "Who holds the land, across Australia.", '<a href="https://doi.org/10.25814/89rx-zs30">ABARES</a>'),
+("Reserves, parks and Crown land", "Named areas you can tap to see what they are and who manages them. Drawn with land tenure.", "State and territory governments"),
+("Soil", "Estimates of what’s underfoot.", '<a href="https://www.csiro.au/soil-and-landscape-grid">Soil and Landscape Grid</a>, CSIRO and TERN'),
+("Climate", "Average rainfall from 1991 to 2020.", '<a href="https://www.longpaddock.qld.gov.au/silo/">SILO</a>, State of Queensland'))}</div></section>
+</main>"""
+
 TEXT_CSS = "header{background:var(--sky)}main{max-width:760px;margin:auto;padding:clamp(36px,6vw,72px) 20px}main h1{font-size:clamp(32px,5vw,46px);margin-bottom:20px}main h2{font-size:23px;letter-spacing:0;margin:36px 0 10px}main p{margin:10px 0}main ul{padding-left:22px}main li{margin:7px 0}"
 
 def text(src):
@@ -183,7 +262,7 @@ Something not working, or a question? Email us and say which iPhone or iPad you 
 - The track stopped by itself: BushPilot saves the trip after 30 minutes without moving. Opening it again starts a new one.
 - The track has gaps with the phone in a pocket: set Location to Always for BushPilot in the iPhone's Settings.
 - A station shows no fuel price: BushPilot shows a price only if it was confirmed in the last 48 hours.
-- A map won't import: BushPilot reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself.
+- A map won't import: BushPilot reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself. The Maps page lists what works.
 - Change or cancel a subscription: open Settings on your iPhone, tap your name, then Subscriptions.
 # A mistake on the map
 Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct at openstreetmap.org.
@@ -195,6 +274,7 @@ pages = {
     "support": shell("BushPilot support", "Help with BushPilot, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
     "privacy": shell("BushPilot privacy policy", "What BushPilot does and doesn’t do with your data.", doc(open(app + "/Privacy.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
+    "maps": shell("The maps in BushPilot, and where they come from", "The maps that come with BushPilot, free government maps to add, maps you can buy separately, and the formats you can import.", MAPS, MAPS_CSS, "/maps"),
     "404": shell("Page not found", "That page isn’t here.", f'{head()}<main><h1>Off the map</h1><p>There’s no page here. <a href="/">Go to BushPilot’s home page</a></p></main>', TEXT_CSS, "/404"),
 }
 for name, page in pages.items():
