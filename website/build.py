@@ -121,11 +121,11 @@ home = f"""<div class="hero">{SCENE}{head()}
 <main>
 <section class="band dark" id="carplay"><div class="in car"><div class="top"><h2>Built for CarPlay</h2>
 <p>A full moving map on your car’s screen, not just the road ahead. Follow directions, search, and check the weather, fuel and your trip plan without picking up your phone.</p></div>
-<figure><img src="/car.webp" width="1402" height="552" alt="BushPilot in CarPlay: a turn card and the route north from Barrengarry over a topographic map, with speed and elevation"><figcaption class="small">Climbing out of Kangaroo Valley, NSW, in CarPlay. A staged trip.</figcaption></figure></div></section>
+<figure><img src="/car.webp" width="1400" height="694" alt="BushPilot in CarPlay: a turn card and the route north from Barrengarry over a topographic map, with speed and elevation"><figcaption class="small">Climbing out of Kangaroo Valley, NSW, in CarPlay. A staged trip.</figcaption></figure></div></section>
 <section class="band" id="plan"><div class="in plan"><div><h2>A trip plan that knows when you’ll get there</h2>
 <p class="lead">Pick a destination and BushPilot lists the towns on the way. Each one shows when you’ll arrive, the weather at that hour and the cheapest fuel in town, where prices are published. By the sea, it shows the tide too.</p>
 <p class="lead">Stop for a long lunch and the times and forecasts move with you. Leaving tomorrow? Choose the time and see the day before you set off.</p>
-<figure><img src="/car-plan.webp" width="1402" height="514" loading="lazy" alt="The trip plan in CarPlay, from Frederickton to Woodburn, with arrival times, weather, fuel prices and high tides"><figcaption class="small">The same plan on the car’s screen.</figcaption></figure></div>
+<figure><img src="/car-plan.webp" width="1400" height="694" loading="lazy" alt="The trip plan in CarPlay, from Frederickton to Lennox Head, with arrival times, weather, fuel prices and high tides"><figcaption class="small">The same plan on the car’s screen.</figcaption></figure></div>
 {shot("phone-plan", "The trip plan on an iPhone: arrival time, weather, cheapest fuel and tide for Woolgoolga, Tucabia and Maclean", 1431, lazy=LAZY)}</div></section>
 <section class="band dark"><div class="in two">{shot("phone-directions", "Directions drawn over the topographic map near Thredbo")}{shot("phone-here", "What’s here: the next 12 hours of weather and the land tenure for a spot on the map")}
 <div class="text"><h2>Read the landscape as you go</h2><div class="list">
