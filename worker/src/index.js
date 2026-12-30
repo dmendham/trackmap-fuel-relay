@@ -87,7 +87,7 @@ async function fuel(url, env) {
   const parts = await Promise.all(wanted.map(k => env.FUEL.get(k, { cacheTtl: 300 })));
   const body = parts.filter(Boolean).map(p => p.slice(1, -1)).filter(p => p.length).join(",");
   return new Response(
-    `{"generated":${JSON.stringify(meta.generated)},"attribution":${JSON.stringify(meta.attribution)},"stations":[${body}]}`,
+    `{"generated":${JSON.stringify(meta.generated)},"confirmed":${JSON.stringify(meta.confirmed || {})},"attribution":${JSON.stringify(meta.attribution)},"stations":[${body}]}`,
     { headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=300" } });
 }
 
@@ -237,7 +237,44 @@ async function hello(request, env) {
 
 // MARK: Hourly fetch
 
+// Each source is fetched on its own, so one being down doesn't hold up the others: its last
+// good copy stays, with the time its prices were last confirmed ("confirmed" in the answer).
+// The app shows only a station's place once that is more than 48 hours ago.
 async function refresh(env) {
+  const old = await env.FUEL.get("meta", { type: "json" });
+  let nsw;
+  try {
+    nsw = { stations: await fuelCheck(env), fetched: Date.now() };
+  } catch (e) {
+    if (!old) throw e;
+    console.log(`FuelCheck: ${e.message}; using the last good copy`);
+    const cells = await Promise.all(old.cells.map(k => env.FUEL.get(k, { type: "json" })));
+    nsw = { stations: cells.flat().filter(s => s && s.state !== "VIC" && s.state !== "SA"),
+            fetched: Date.parse(old.confirmed?.fuelcheck || old.generated) };
+  }
+  const vic = await victoria(env), sa = await southAustralia(env);
+  const stations = [...nsw.stations, ...vic.stations, ...sa.stations];
+  const iso = t => new Date(t || 0).toISOString().replace(/\.\d+Z$/, "Z");
+  const confirmed = {
+    fuelcheck: iso(nsw.fetched), sa: iso(sa.fetched),
+    vic: iso(vic.fetched && vic.fetched - 24 * 3600 * 1000),   // a day old when published
+  };
+
+  const cells = {};
+  for (const s of stations) {
+    const k = `cell:${Math.floor(s.latitude / CELL)}:${Math.floor(s.longitude / CELL)}`;
+    (cells[k] ||= []).push(s);
+  }
+  for (const [k, list] of Object.entries(cells)) await env.FUEL.put(k, JSON.stringify(list));
+  for (const k of old?.cells || []) if (!cells[k]) await env.FUEL.delete(k);
+  await env.FUEL.put("meta", JSON.stringify({
+    generated: iso(Date.now()), confirmed,
+    attribution: ATTRIBUTION, cells: Object.keys(cells), count: stations.length,
+  }));
+  console.log(`Stored ${stations.length} stations in ${Object.keys(cells).length} cells`);
+}
+
+async function fuelCheck(env) {
   const token = await accessToken(env);
   const stations = [];
   for (const state of STATES) {
@@ -264,29 +301,16 @@ async function refresh(env) {
     }
   }
   if (stations.length < 1000) throw new Error(`Only ${stations.length} stations; keeping the last good copy`);
-  stations.push(...await victoria(env), ...await southAustralia(env));
-
-  const cells = {};
-  for (const s of stations) {
-    const k = `cell:${Math.floor(s.latitude / CELL)}:${Math.floor(s.longitude / CELL)}`;
-    (cells[k] ||= []).push(s);
-  }
-  for (const [k, list] of Object.entries(cells)) await env.FUEL.put(k, JSON.stringify(list));
-  const old = await env.FUEL.get("meta", { type: "json" });
-  for (const k of old?.cells || []) if (!cells[k]) await env.FUEL.delete(k);
-  await env.FUEL.put("meta", JSON.stringify({
-    generated: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
-    attribution: ATTRIBUTION, cells: Object.keys(cells), count: stations.length,
-  }));
-  console.log(`Stored ${stations.length} stations in ${Object.keys(cells).length} cells`);
+  return stations;
 }
 
 // Victoria publishes prices a day late, so fetch at most every 3 hours and keep the last good
 // copy if Servo Saver is down (it allows 10 requests a minute).
 async function victoria(env) {
   const saved = await env.FUEL.get("vic", { type: "json" });
-  if (!env.VIC_FUEL_KEY) return saved?.stations || [];
-  if (saved && saved.fetched > Date.now() - 3 * 3600 * 1000) return saved.stations;
+  const last = { stations: saved?.stations || [], fetched: saved?.fetched || 0 };
+  if (!env.VIC_FUEL_KEY) return last;
+  if (saved && saved.fetched > Date.now() - 3 * 3600 * 1000) return last;
   try {
     const headers = { "x-consumer-id": env.VIC_FUEL_KEY, "User-Agent": "TrackMap/1.0" };
     const brands = {};
@@ -313,17 +337,17 @@ async function victoria(env) {
     }
     if (stations.length < 500) throw new Error(`Only ${stations.length} Victorian stations`);
     await env.FUEL.put("vic", JSON.stringify({ fetched: Date.now(), stations }));
-    return stations;
+    return { stations, fetched: Date.now() };
   } catch (e) {
     console.log(`Victoria: ${e.message}; using the last good copy`);
-    return saved?.stations || [];
+    return last;
   }
 }
 
 // South Australian prices are live, so fetch them every hour; the list of stations is large
 // and hardly changes, so once a day. If the scheme is down, keep the last good copy.
 async function southAustralia(env) {
-  if (!env.SA_FUEL_TOKEN) return [];   // no access, nothing shown: the State can end it
+  if (!env.SA_FUEL_TOKEN) return { stations: [], fetched: 0 };   // no access, nothing shown: the State can end it
   const saved = await env.FUEL.get("sa", { type: "json" });
   try {
     const headers = { Authorization: `FPDAPI SubscriberToken=${env.SA_FUEL_TOKEN}`, "Content-Type": "application/json" };
@@ -354,11 +378,11 @@ async function southAustralia(env) {
       if (prices[id]) stations.push({ ...s, name, state: "SA", prices: prices[id], updated: updated[id] || {} });
     }
     if (stations.length < 300) throw new Error(`only ${stations.length} stations`);
-    await env.FUEL.put("sa", JSON.stringify({ stations }));
-    return stations;
+    await env.FUEL.put("sa", JSON.stringify({ fetched: Date.now(), stations }));
+    return { stations, fetched: Date.now() };
   } catch (e) {
     console.log(`South Australia: ${e.message}; using the last good copy`);
-    return saved?.stations || [];
+    return { stations: saved?.stations || [], fetched: saved?.fetched || 0 };
   }
 }
 
