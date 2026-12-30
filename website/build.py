@@ -56,6 +56,9 @@ figcaption{margin-top:12px;opacity:.85}
 .lead{font-size:clamp(18px,1.6vw,20px);max-width:38em;margin-top:18px}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,80px);align-items:center}
 .plan figure{margin:36px 0 0}.plan figure img{border-radius:22px;border:8px solid #1b0f0b;width:100%}
+.ipad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:center}
+.ipad figure{margin:0}.ipad img{border:14px solid #1b0f0b;border-radius:34px;width:100%;box-shadow:0 24px 50px #2a171255}
+.sage{background:#e3ead0}.ticks{padding-left:20px;margin:18px 0}.ticks li{margin:9px 0}
 .land{background:#e3ead0}.land .in{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center}
 .note{border-left:4px solid var(--mid);padding-left:16px;margin-top:28px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 4vw;margin-top:36px}
@@ -70,7 +73,7 @@ figcaption{margin-top:12px;opacity:.85}
  .words{padding-bottom:0}.pitch .phone{width:min(270px,74vw);margin:14px auto -120px}
  .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.two .text{grid-column:1/-1;order:-1}
  .two .phone{border-width:6px;border-radius:30px}.two .phone img{border-radius:25px}.two .phone:nth-child(2){margin-top:0}
- .plan,.land .in{grid-template-columns:minmax(0,1fr)}.plan>.phone,.land .phone{width:min(290px,80vw);margin:auto}.land .phone{order:1}
+ .plan,.ipad,.land .in{grid-template-columns:minmax(0,1fr)}.ipad img{border-width:8px;border-radius:22px}.plan>.phone,.land .phone{width:min(290px,80vw);margin:auto}.land .phone{order:1}
  .scales{grid-template-columns:repeat(2,minmax(0,1fr))}.scales .phone{border-width:5px;border-radius:26px}.scales .phone img{border-radius:22px}
  .cols{grid-template-columns:minmax(0,1fr)}header{gap:0 20px}
  .car img{border-width:6px;border-radius:18px}
@@ -122,6 +125,13 @@ home = f"""<div class="hero">{SCENE}{head()}
 <section class="band dark" id="carplay"><div class="in car"><div class="top"><h2>Built for CarPlay</h2>
 <p>A full moving map on your car’s screen, not just the road ahead. Follow directions, search, and check the weather, fuel and your trip plan without picking up your phone. The map fills the whole display, wide or tall, so the big screen in a newer car shows you more country.</p></div>
 <figure><img src="/car.webp" width="1400" height="694" alt="BushPilot in CarPlay: a turn card and the route north from Barrengarry over a topographic map, with speed and elevation"><figcaption class="small">Climbing out of Kangaroo Valley, NSW, in CarPlay. A staged trip.</figcaption></figure></div></section>
+<section class="band sage" id="ipad"><div class="in ipad"><div><h2>Any iPad can come along</h2>
+<p class="lead">Most iPads have no GPS, so away from Wi-Fi they lose track of where you are. BushPilot fixes that: your iPhone sends its position to your iPad, and the iPad becomes the big map on the passenger’s lap or the camp table.</p>
+<ul class="ticks"><li>It works over Bluetooth, so you need no signal, hotspot or extra gadget.</li>
+<li>Type a code once. After that, they find each other whenever they’re close.</li>
+<li>Leave the iPhone locked in your pocket or running CarPlay while you use the iPad.</li></ul>
+<p class="note">You need BushPilot on both, and the iPad needs iPadOS 17 or later. Save your maps on the iPad before you go. Sharing GPS and importing your own maps are free; downloading maps needs Plus.</p></div>
+<figure><img src="/ipad.webp" width="1400" height="1050" loading="lazy" alt="BushPilot on an iPad: walking beside Wilpena Pound on a topographic map, with nearby peaks, lookouts and towns"><figcaption class="small">Wilpena Pound, SA, on an iPad. A staged walk.</figcaption></figure></div></section>
 <section class="band" id="plan"><div class="in plan"><div><h2>A trip plan that knows when you’ll get there</h2>
 <p class="lead">Pick a destination and BushPilot lists the towns on the way. Each one shows when you’ll arrive, the weather at that hour and the cheapest fuel in town, where prices are published. By the sea, it shows the tide too.</p>
 <p class="lead">Stop for a long lunch and the times and forecasts move with you. Leaving tomorrow? Choose the time and see the day before you set off.</p>
@@ -292,13 +302,13 @@ Something not working, or a question? Email us and say which iPhone or iPad you 
 - The track has gaps with the phone in a pocket: set Location to Always for BushPilot in the iPhone's Settings.
 - A station shows no fuel price: BushPilot shows a price only if it was confirmed in the last 48 hours.
 - A map won't import: BushPilot reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself. The Maps page lists what works.
+- My iPad doesn't know where it is: most iPads have no GPS. On your iPhone, open … > iCloud, iPad and screen > GPS for an iPad and turn it on. On the iPad, open … > Use an iPhone's GPS and type the code.
 - Change or cancel a subscription: open Settings on your iPhone, tap your name, then Subscriptions.
 # A mistake on the map
 Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct at openstreetmap.org.
 """
 contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
-# Left off the website until GPS sharing is in the released app: then delete this line.
-PRIVACY = re.sub(r"# Sharing GPS with an iPad\n.*?(?=\n# )", "", open(app + "/Privacy.txt").read(), flags=re.S)
+PRIVACY = open(app + "/Privacy.txt").read()
 def doc(src): return f"{head()}<main>{text(src)}</main>"
 pages = {
     "index": shell("BushPilot: touring maps for Australia", "Touring maps for iPhone, iPad and CarPlay that show you the country you’re travelling through, even when the signal runs out.", home, HOME_CSS),
