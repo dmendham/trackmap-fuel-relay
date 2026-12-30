@@ -280,13 +280,22 @@ async function refresh(env) {
     const k = `cell:${Math.floor(s.latitude / CELL)}:${Math.floor(s.longitude / CELL)}`;
     (cells[k] ||= []).push(s);
   }
-  for (const [k, list] of Object.entries(cells)) await env.FUEL.put(k, JSON.stringify(list));
+  // Only areas with a changed price are written: the free plan allows 1,000 writes a day, but
+  // 100,000 reads. Sorted, because the sources don't always list stations in the same order.
+  let written = 0;
+  await Promise.all(Object.entries(cells).map(async ([k, list]) => {
+    list.sort((a, b) => a.latitude - b.latitude || a.longitude - b.longitude || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    const text = JSON.stringify(list);
+    if (await env.FUEL.get(k) === text) return;
+    await env.FUEL.put(k, text);
+    written++;
+  }));
   for (const k of old?.cells || []) if (!cells[k]) await env.FUEL.delete(k);
   await env.FUEL.put("meta", JSON.stringify({
     generated: iso(Date.now()), confirmed,
     attribution: ATTRIBUTION, cells: Object.keys(cells), count: stations.length,
   }));
-  console.log(`Stored ${stations.length} stations in ${Object.keys(cells).length} cells`);
+  console.log(`${stations.length} stations in ${Object.keys(cells).length} cells, ${written} changed`);
 }
 
 async function fuelCheck(env) {
