@@ -1,0 +1,20 @@
+# BushPilot's public website: bushpilot.app. Separate from the fuel and maps server.
+name = "bushpilot-site"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = true
+
+# Needs bushpilot.app added to the Cloudflare account first.
+[[routes]]
+pattern = "bushpilot.app"
+custom_domain = true
+
+[[routes]]
+pattern = "www.bushpilot.app"
+custom_domain = true
