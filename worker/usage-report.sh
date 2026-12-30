@@ -4,6 +4,6 @@
 cd "$(dirname "$0")"
 where=""; [ -n "${1:-}" ] && where="WHERE region = '${1//\'/}'"
 npx wrangler d1 execute trackmap-usage --remote --command \
- "SELECT month, region, city, SUM(n) AS active, SUM(CASE kind WHEN 'new' THEN n ELSE 0 END) AS new,
-         SUM(CASE kind WHEN 'returning' THEN n ELSE 0 END) AS returning
+ "SELECT month, region, city, SUM(n) AS active, SUM(CASE kind WHEN 'new' THEN n ELSE 0 END) AS \"new\",
+         SUM(CASE kind WHEN 'returning' THEN n ELSE 0 END) AS \"returning\"
   FROM usage $where GROUP BY month, region, city ORDER BY month, region, city"
