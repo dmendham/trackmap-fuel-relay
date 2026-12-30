@@ -101,7 +101,7 @@ def shell(title, about, body, extra="", path="/"):
 <style>{CSS}{extra}</style></head><body>
 {body}
 <footer class="band dark"><div class="in"><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
-<p class="small">Maps and data in the pictures: AUSTopo and the 1:1&nbsp;000&nbsp;000 map (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
+<p class="small">Maps and data in the pictures: AUSTopo, the 1:1&nbsp;000&nbsp;000 map and the Alice Springs sheet (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
 <p class="small">Apple, iPhone, iPad and CarPlay are trademarks of Apple Inc., registered in the US and other countries. App Store is a service mark of Apple Inc.</p></div></footer>
 </body></html>
 """
@@ -185,7 +185,12 @@ header{background:var(--sky)}
 .halves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px clamp(28px,5vw,72px);margin-top:30px}
 .halves ul{margin:8px 0 0;padding-left:20px}.halves li{margin:7px 0}
 .after{max-width:44em;margin-top:24px}
-@media(max-width:820px){.rows li,.with,.halves{grid-template-columns:minmax(0,1fr)}.with .phone{width:min(230px,70vw);margin:0 auto}}
+.cal{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,230px));gap:clamp(24px,4vw,52px);align-items:center;margin:56px 0 40px}
+.cal h3{font-size:24px}.cal p{margin-top:12px}.cal ol{margin:14px 0 0;padding-left:22px}.cal li{margin:9px 0}
+.cal figure{margin:0}.cal figcaption{margin-top:14px;text-align:center;font-weight:600}
+.cal .phone{border-width:7px;border-radius:32px}.cal .phone img{border-radius:25px;width:100%}
+@media(max-width:820px){.rows li,.with,.halves{grid-template-columns:minmax(0,1fr)}.with .phone{width:min(230px,70vw);margin:0 auto}
+.cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;align-items:start}.words2{grid-column:1/-1}.cal .phone{border-width:5px;border-radius:26px;max-width:230px;margin:0 auto}.cal .phone img{border-radius:21px}}
 """
 def rows(*items):
     return '<ul class="rows">' + "".join(f'<li><h3>{n}</h3><p>{t}</p><p class="src">{c}</p></li>' for n, t, c in items) + "</ul>"
@@ -232,6 +237,12 @@ MAPS = f"""{head()}<main>
 <div><h3>Line it up yourself</h3><ul><li>A photo of a paper map or a trackhead sign</li><li>A scan or screenshot</li><li>An ordinary PDF with no position in it</li></ul><p style="margin-top:10px">Match a few points on the picture to the same points on the map, and BushPilot places it for you.</p></div>
 <div><h3>Needs converting first</h3><ul><li>ECW and MrSID</li><li>OziExplorer OZF3 and OZF4</li><li>Vector MBTiles</li></ul><p style="margin-top:10px">A few overseas maps use a grid BushPilot doesn’t know. Free software such as <a href="https://qgis.org">QGIS</a> can convert most of these on a computer.</p></div>
 </div>
+<div class="cal"><div class="words2"><h3>Lining up a paper map</h3>
+<p>This is a scan of a printed 1:50&nbsp;000 sheet of Alice Springs. It has no position of its own, so BushPilot needs a few matching points.</p>
+<ol><li>Put the red cross on something you can find on both maps, such as a road junction.</li><li>Put the blue cross on the same spot on BushPilot’s map, and tap Add point.</li><li>Do that at least twice. Three or more points, spread towards the corners, are better.</li><li>Check your map sits neatly over ours, then tap Make map.</li></ol>
+<p>If your map has a printed grid, you can type the coordinates instead. BushPilot shows how closely the points agree, so a wrong one stands out.</p></div>
+<figure>{shot("phone-calibrate", "The calibration screen: a scanned Alice Springs map with five numbered points, above BushPilot’s own map with the same five points and the scan laid over it", 1431, lazy=LAZY)}<figcaption>Match the points</figcaption></figure>
+<figure>{shot("phone-calibrated", "The finished Alice Springs map in use, with the position arrow on the Stuart Highway south of Heavitree Gap", 1431, lazy=LAZY)}<figcaption>Then see where you are on it</figcaption></figure></div>
 <p class="after">Imported maps stay on your device. Use them under their publisher’s terms, and remember that an old map shows old roads.</p></div></section>
 <section class="band here" id="overlays"><div class="in"><h2>Lay your own information on top</h2>
 <p class="lead">Overlays draw over whichever map you’re using: a friend’s track, a list of campsites, a property boundary. Bring them in the same way, with Import maps. It’s free.</p>
