@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the website into public/. The terms and privacy pages come from the same text files
 the app shows. Usage: python3 build.py ~/Developer/TrackMap/TrackMap"""
-import html, os, re, subprocess, sys
+import html, json, os, re, subprocess, sys
 
 app = os.path.expanduser(sys.argv[1])
 here = os.path.dirname(os.path.abspath(__file__))
@@ -93,15 +93,19 @@ SCENE = f"""<svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidY
 <g transform="translate(690 560) rotate(-10) scale(.24)">{EAGLE}</g></svg>"""
 NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a class="wide" href="/#walks">Walks</a><a href="/maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
 
+# Tells search engines the site's name. The app's own details go in once it's in the App Store.
+SITE = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "BushPilot",
+    "alternateName": "BushPilot: Offline Explorer", "url": "https://bushpilot.app/", "inLanguage": "en-AU"}) + "</script>"
+
 def shell(title, about, body, extra="", path="/"):
     return f"""<!DOCTYPE html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{about}">
-<link rel="canonical" href="https://bushpilot.app{path}">
+{'<meta name="robots" content="noindex">' if path == "/404" else f'<link rel="canonical" href="https://bushpilot.app{path}">'}
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{about}"><meta property="og:url" content="https://bushpilot.app{path}">
-<meta property="og:type" content="website"><meta property="og:image" content="https://bushpilot.app/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#e9a03a">
-<style>{CSS}{extra}</style></head><body>
+<meta property="og:type" content="website"><meta property="og:site_name" content="BushPilot"><meta property="og:locale" content="en_AU"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BushPilot: an eagle over desert ranges"><meta property="og:image" content="https://bushpilot.app/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#e9a03a">
+{SITE if path == '/' else ''}<style>{CSS}{extra}</style></head><body>
 {body}
 <footer class="band dark"><div class="in"><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
 <p class="small">Maps and data in the pictures: AUSTopo, the 1:1&nbsp;000&nbsp;000 map and the Alice Springs sheet (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
@@ -119,6 +123,7 @@ LAZY = ' loading="lazy"'
 home = f"""<div class="hero">{SCENE}{head()}
 <div class="pitch"><div class="words"><h1>See what’s over the next ridge</h1>
 <p>Most maps give you a line to follow. BushPilot shows you the country you’re travelling through: the peaks, gorges and lookouts around you, the towns nearby, and what’s at any spot you touch, even when the signal runs out.</p>
+<p>Offline maps of Australia for road trips, caravanning, 4WD touring and bushwalks.</p>
 <span class="soon">Coming soon to iPhone, iPad and CarPlay</span></div>
 {shot("phone-map", "BushPilot on an iPhone: a topographic map around Thredbo, with arrows to nearby peaks and towns")}</div></div>
 <main>
@@ -162,7 +167,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 </ul><div class="cols">
 <div><h3>Good maps built in</h3><p>Street and topographic maps are ready when you open the app. Add Geoscience Australia maps of the whole country, or government sheets for the spot you’re looking at.</p></div>
 <div><h3>Bring your own</h3><p>A farm plan, an old parish map or a map of the world: import GeoTIFF, GeoPDF, OziExplorer and MBTiles files, or line up a photo of a paper map yourself.</p></div>
-<div><h3>There without a signal</h3><p>Downloaded and imported maps stay on your iPhone or iPad, along with street maps for each state.</p></div>
+<div><h3>Offline maps, no signal needed</h3><p>Downloaded and imported maps stay on your iPhone or iPad, along with street maps for each state.</p></div>
 <div><h3>Fuel and charging</h3><p>Fuel prices in WA, SA, NSW, the ACT, Tasmania and Victoria, and EV chargers around Australia.</p></div>
 <div><h3>The road ahead</h3><p>Weather for when you’ll reach each town, plus known gates and NSW park closures along your route.</p></div>
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
@@ -311,11 +316,11 @@ contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
 PRIVACY = open(app + "/Privacy.txt").read()
 def doc(src): return f"{head()}<main>{text(src)}</main>"
 pages = {
-    "index": shell("BushPilot: touring maps for Australia", "Touring maps for iPhone, iPad and CarPlay that show you the country you’re travelling through, even when the signal runs out.", home, HOME_CSS),
-    "support": shell("BushPilot support", "Help with BushPilot, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
-    "privacy": shell("BushPilot privacy policy", "What BushPilot does and doesn’t do with your data.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
+    "index": shell("BushPilot: offline touring maps for Australia, with CarPlay", "Offline topographic and street maps of Australia for iPhone, iPad and CarPlay. For road trips, 4WD touring and walks, with peaks, reserves, fuel and weather.", home, HOME_CSS),
+    "support": shell("BushPilot support", "Help with BushPilot: offline directions, track recording, fuel prices, importing maps, using an iPad without GPS, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
+    "privacy": shell("BushPilot privacy policy", "BushPilot has no account, no ads and no tracking. What it does with your location and your data, and what it doesn’t.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
-    "maps": shell("The maps in BushPilot, and where they come from", "The maps that come with BushPilot, free government maps to add, maps you can buy separately, and the formats you can import.", MAPS, MAPS_CSS, "/maps"),
+    "maps": shell("Topographic maps of Australia for iPhone and CarPlay | BushPilot", "Which topographic maps of Australia work offline in BushPilot: free government maps by state, maps sold separately, and importing GeoTIFF, GeoPDF and OziExplorer.", MAPS, MAPS_CSS, "/maps"),
     "404": shell("Page not found", "That page isn’t here.", f'{head()}<main><h1>Off the map</h1><p>There’s no page here. <a href="/">Go to BushPilot’s home page</a></p></main>', TEXT_CSS, "/404"),
 }
 for name, page in pages.items():
@@ -323,3 +328,10 @@ for name, page in pages.items():
 open(f"{here}/share.svg", "w").write(SCENE.replace('class="scene" ', 'xmlns="http://www.w3.org/2000/svg" width="1200" height="630" ').replace('viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">', 'viewBox="0 144 1440 756"><rect y="0" width="1440" height="900" fill="#E9A03A"/>').replace("</svg>", '<g font-family="Avenir Next,Avenir,sans-serif" fill="#2A1712"><text x="80" y="290" font-size="104" font-weight="800">BushPilot</text><text x="84" y="356" font-size="42" font-weight="600">See what’s over the next ridge</text></g></svg>'))
 subprocess.run(["rsvg-convert", f"{here}/share.svg", "-o", f"{here}/public/share.png"], check=True)
 os.remove(f"{here}/share.svg")
+
+# For search engines. The .txt key only proves the site is ours to IndexNow, so it's meant to be public.
+INDEXNOW = "9c45c258c8d9c4fdb29e145c6ca4826f"
+open(f"{here}/public/{INDEXNOW}.txt", "w").write(INDEXNOW)
+open(f"{here}/public/robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: https://bushpilot.app/sitemap.xml\n")
+open(f"{here}/public/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"<url><loc>https://bushpilot.app/{'' if n == 'index' else n}</loc></url>\n" for n in ("index", "maps", "support", "privacy", "terms")) + "</urlset>\n")
