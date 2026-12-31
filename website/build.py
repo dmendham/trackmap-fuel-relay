@@ -167,9 +167,9 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div><h3>The road ahead</h3><p>Weather for when you’ll reach each town, plus known gates and NSW park closures along your route.</p></div>
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
 </div></div></section>
-<section class="band land" id="land"><div class="in">{shot("phone-land", "Public land near Nundle, NSW: Sheeba Dam Reserve and Ben Halls Gap National Park coloured and named on a topographic map", 1431, lazy=LAZY)}
+<section class="band land" id="land"><div class="in">{shot("phone-land", "The Nature and reserves overlay near Nundle, NSW: Ben Halls Gap National Park and Nature Reserve, The Hanging Rock Reserve and Sheeba Dam Reserve coloured and named on a topographic map", 1431, lazy=LAZY)}
 <div><h2>Find the public land worth exploring</h2>
-<p class="lead">Turn on the land layer and many of Australia’s national parks, nature reserves and Crown land reserves stand out in colour, with their names on the map.</p>
+<p class="lead">Turn on the Nature and reserves overlay and many of Australia’s national parks, nature reserves, public forests and Crown reserves stand out in colour, named and drawn at their real boundaries. Nothing else gets in the way.</p>
 <p class="lead">Hold a finger on one to see what it is and who manages it. It’s an easy way to notice the little reserve by the river that you’d otherwise drive straight past.</p>
 <p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
 <section class="band" id="plus"><div class="in"><h2>Start free. Add Plus when you travel.</h2><div class="price">
@@ -262,8 +262,8 @@ MAPS = f"""{head()}<main>
 <p class="after">Tap a point, line or area to see its details. You can change a layer’s colour, rename it or hide it.</p>
 <h2 style="margin-top:56px">Overlays already in the app</h2>
 {rows(
-("Land tenure", "Who holds the land, across Australia.", '<a href="https://doi.org/10.25814/89rx-zs30">ABARES</a>'),
-("Reserves, parks and Crown land", "Named areas you can tap to see what they are and who manages them. Drawn with land tenure.", "State and territory governments"),
+("Nature and reserves", "Parks, nature reserves, public forests, travelling stock reserves and other public reserves, named and drawn at their real boundaries. Coverage depends on what each state publishes.", "State and territory governments"),
+("Land tenure", "Who holds the land, across Australia: freehold, pastoral lease, Crown land and more, with reserves drawn over the top.", '<a href="https://doi.org/10.25814/89rx-zs30">ABARES</a>'),
 ("Soil", "Estimates of what’s underfoot.", '<a href="https://www.csiro.au/soil-and-landscape-grid">Soil and Landscape Grid</a>, CSIRO and TERN'),
 ("Climate", "Average rainfall from 1991 to 2020.", '<a href="https://www.longpaddock.qld.gov.au/silo/">SILO</a>, State of Queensland'))}</div></section>
 <section class="band" id="walks"><div class="in with"><div><h2>Walking tracks to follow</h2>
