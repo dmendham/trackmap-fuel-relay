@@ -107,7 +107,7 @@ def shell(title, about, body, extra="", path="/"):
 <meta property="og:type" content="website"><meta property="og:site_name" content="BushPilot"><meta property="og:locale" content="en_AU"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BushPilot: an eagle over desert ranges"><meta property="og:image" content="https://bushpilot.app/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#e9a03a">
 {SITE if path == '/' else ''}<style>{CSS}{extra}</style></head><body>
 {body}
-<footer class="band dark"><div class="in"><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
+<footer class="band dark"><div class="in"><nav><a href="/about">About</a><a href="/ozi-maps-iphone">OziExplorer maps</a><a href="/offline-maps-carplay">Offline CarPlay</a><a href="/ipad-without-gps">iPads without GPS</a></nav><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
 <p class="small">Maps and data in the pictures: AUSTopo, the 1:1&nbsp;000&nbsp;000 map and the Alice Springs sheet (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
 <p class="small">Apple, iPhone, iPad and CarPlay are trademarks of Apple Inc., registered in the US and other countries. App Store is a service mark of Apple Inc.</p></div></footer>
 </body></html>
@@ -128,14 +128,14 @@ home = f"""<div class="hero">{SCENE}{head()}
 {shot("phone-map", "BushPilot on an iPhone: a topographic map around Thredbo, with arrows to nearby peaks and towns")}</div></div>
 <main>
 <section class="band dark" id="carplay"><div class="in car"><div class="top"><h2>Built for CarPlay</h2>
-<p>A full moving map on your car’s screen, not just the road ahead. Follow directions, search, and check the weather, fuel and your trip plan without picking up your phone. The map fills the whole display, wide or tall, so the big screen in a newer car shows you more country.</p></div>
+<p>A full moving map on your car’s screen, not just the road ahead. Follow directions, search, and check the weather, fuel and your trip plan without picking up your phone. The map fills the whole display, wide or tall, so the big screen in a newer car shows you more country. <a href="/offline-maps-carplay">Using CarPlay without a signal</a></p></div>
 <figure><img src="/car.webp" width="1400" height="694" alt="BushPilot in CarPlay: a turn card and the route north from Barrengarry over a topographic map, with speed and elevation"><figcaption class="small">Climbing out of Kangaroo Valley, NSW, in CarPlay. A staged trip.</figcaption></figure></div></section>
 <section class="band sage" id="ipad"><div class="in ipad"><div><h2>Any iPad can come along</h2>
 <p class="lead">Most iPads have no GPS, so away from Wi-Fi they lose track of where you are. BushPilot fixes that: your iPhone sends its position to your iPad, and the iPad becomes the big map on the passenger’s lap or the camp table.</p>
 <ul class="ticks"><li>It works over Bluetooth, so you need no signal, hotspot or extra gadget.</li>
 <li>Type a code once. After that, they find each other whenever they’re close.</li>
 <li>Leave the iPhone locked in your pocket or running CarPlay while you use the iPad.</li></ul>
-<p class="note">You need BushPilot on both, and the iPad needs iPadOS 17 or later. Save your maps on the iPad before you go. Using your iPhone’s GPS is part of BushPilot Plus, and one subscription covers both devices if they use the same Apple Account.</p></div>
+<p class="note">You need BushPilot on both, and the iPad needs iPadOS 17 or later. Save your maps on the iPad before you go. Using your iPhone’s GPS is part of BushPilot Plus, and one subscription covers both devices if they use the same Apple Account. <a href="/ipad-without-gps">How it works, and the other options</a></p></div>
 <figure><img src="/ipad.webp" width="1400" height="1050" loading="lazy" alt="BushPilot on an iPad: walking beside Wilpena Pound on a topographic map, with nearby peaks, lookouts and towns"><figcaption class="small">Wilpena Pound, SA, on an iPad. A staged walk.</figcaption></figure></div></section>
 <section class="band" id="plan"><div class="in plan"><div><h2>A trip plan that knows when you’ll get there</h2>
 <p class="lead">Pick a destination and BushPilot lists the towns on the way. Each one shows when you’ll arrive, the weather at that hour and the cheapest fuel in town, where prices are published. By the sea, it shows the tide too.</p>
@@ -247,7 +247,7 @@ MAPS = f"""{head()}<main>
 <section class="band dark" id="import"><div class="in"><h2>Any other map, if the format fits</h2>
 <p class="lead">A farm plan, a club map, an old parish map or a map of somewhere overseas. Choose My maps, then Import maps, and pick the file from your device or iCloud Drive.</p>
 <div class="halves">
-<div><h3>Goes straight in</h3><ul><li>GeoTIFF</li><li>GeoPDF</li><li>OziExplorer: the .map file with its picture (JPG, PNG, BMP, TIFF or OZF2)</li><li>MBTiles made of pictures</li><li>JPG, PNG or TIFF with a world file</li><li>KMZ and KML picture overlays</li></ul></div>
+<div><h3>Goes straight in</h3><ul><li>GeoTIFF</li><li>GeoPDF</li><li>OziExplorer: the .map file with its picture (JPG, PNG, BMP, TIFF or OZF2). <a href="/ozi-maps-iphone">How to do it</a></li><li>MBTiles made of pictures</li><li>JPG, PNG or TIFF with a world file</li><li>KMZ and KML picture overlays</li></ul></div>
 <div><h3>Line it up yourself</h3><ul><li>A photo of a paper map or a trackhead sign</li><li>A scan or screenshot</li><li>An ordinary PDF with no position in it</li></ul><p style="margin-top:10px">Match a few points on the picture to the same points on the map, and BushPilot places it for you.</p></div>
 <div><h3>Needs converting first</h3><ul><li>ECW and MrSID</li><li>OziExplorer OZF3 and OZF4</li><li>Vector MBTiles</li></ul><p style="margin-top:10px">A few overseas maps use a grid BushPilot doesn’t know. Free software such as <a href="https://qgis.org">QGIS</a> can convert most of these on a computer.</p></div>
 </div>
@@ -315,12 +315,117 @@ Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct
 contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
 PRIVACY = open(app + "/Privacy.txt").read()
 def doc(src): return f"{head()}<main>{text(src)}</main>"
+GUIDE_CSS = TEXT_CSS + """main .lead{font-size:20px;margin:0 0 8px}main ol{padding-left:24px}main figure{margin:32px 0}main figure>img{border:9px solid #1b0f0b;border-radius:24px;width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:26px;justify-content:center}.pair figure{margin:26px 0 8px}.pair .phone{border-width:7px;border-radius:34px}.pair .phone img{border-radius:27px;width:100%}.pair figcaption{text-align:center;font-weight:600}
+main dl{margin:20px 0;border-top:1px solid #2a171233}main dl div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid #2a171233}main dt{font-weight:700}main dd{margin:0}
+.more{margin-top:52px;padding:24px 26px;background:#fdeed3;border-radius:18px}.more h2{margin-top:0}@media(max-width:560px){main dl div{grid-template-columns:minmax(0,1fr)}.pair{gap:14px}}"""
+GUIDES = [("/ozi-maps-iphone", "Using OziExplorer maps on an iPhone or iPad"), ("/offline-maps-carplay", "Offline maps in CarPlay for remote Australia"),
+          ("/ipad-without-gps", "Using an iPad without GPS for touring"), ("/about", "BushPilot at a glance")]
+def guide(path, body):
+    more = "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in GUIDES if u != path)
+    return f"""{head()}<main>{body}<div class="more"><h2>More about BushPilot</h2><p>Touring maps of Australia for iPhone, iPad and CarPlay, coming soon to the App Store.</p>
+<ul>{more}<li><a href="/maps">Every map, and where it comes from</a></li></ul></div></main>"""
+
+OZI = guide("/ozi-maps-iphone", f"""<h1>Using OziExplorer maps on an iPhone or iPad</h1>
+<p class="lead">BushPilot can open calibrated OziExplorer maps on an iPhone or iPad. Choose the .map file and its picture together, and BushPilot converts them on the device. Importing is free.</p>
+<h2>Which files work?</h2>
+<dl><div><dt>Works</dt><dd>A .map file with its JPG, PNG, BMP, TIFF or OZF2 picture</dd></div>
+<div><dt>Needs converting</dt><dd>ECW, MrSID, OZF3 and OZF4 pictures</dd></div>
+<div><dt>Waypoints</dt><dd>.wpt files import into Places</dd></div>
+<div><dt>Tracks</dt><dd>Save them as GPX first. BushPilot doesn’t read .plt files</dd></div></dl>
+<h2>How do I import one?</h2>
+<ol><li>Copy the .map file and its picture into iCloud Drive, or onto the iPhone or iPad.</li>
+<li>In BushPilot, open My maps and tap Import maps.</li>
+<li>Select both files at once. The .map file holds the position and the picture holds the map, so BushPilot needs the pair. You can choose several maps in one go.</li>
+<li>If the sheets belong to one series, you can join them into a single map.</li></ol>
+<p>The finished map stays on your device and works with no signal. If you have BushPilot Plus, you can use it in CarPlay too.</p>
+<h2>Will older Australian maps line up?</h2>
+<p>Yes, if the calibration is right. BushPilot reads the older AGD66 and AGD84 datums as well as GDA94, GDA2020 and WGS84, and shifts the map to suit. That matters: an AGD map treated as a modern one sits about 200 metres out.</p>
+<h2>What about ECW files?</h2>
+<p>Many large Australian map collections come as ECW, and BushPilot can’t read those directly. On a computer, a copy of <a href="https://qgis.org">QGIS</a> that includes ECW support can export the map as a GeoTIFF, which imports without a .map file. Very large pictures are read at reduced detail, so split a whole-state map into pieces, or make an MBTiles file instead.</p>
+<h2>What if I only have a scan?</h2>
+<p>You can calibrate it in BushPilot. Match two or more points on the scan to the same points on the map, or type in the grid coordinates.</p>
+<div class="pair"><figure>{shot("phone-calibrate", "Lining up a scanned map of Alice Springs in BushPilot by matching five points", 1431, lazy=LAZY)}<figcaption>Match the points</figcaption></figure>
+<figure>{shot("phone-calibrated", "The scanned Alice Springs map in use, with the current position on it", 1431, lazy=LAZY)}<figcaption>Then use the map</figcaption></figure></div>
+<p>Check each map’s licence before you copy it, as some are sold for one device or one program. BushPilot isn’t connected with OziExplorer.</p>""")
+
+CARPLAY = guide("/offline-maps-carplay", """<h1>Offline maps in CarPlay for remote Australia</h1>
+<p class="lead">CarPlay shows whatever your iPhone can show. If the maps and directions are saved on the iPhone, they keep working in CarPlay when the signal runs out. GPS doesn’t need mobile coverage either.</p>
+<figure><img src="/car.webp" width="1400" height="694" alt="BushPilot in CarPlay: a turn card and the route over a topographic map, with speed and elevation"><figcaption class="small">A topographic map and directions in CarPlay, near Kangaroo Valley, NSW. A staged trip.</figcaption></figure>
+<h2>What should I save before I leave?</h2>
+<ol><li><b>Directions for each state on your route.</b> BushPilot then works out the route on the iPhone and speaks each turn.</li>
+<li><b>The street map for each state.</b> It’s the clearest map for towns and highways, from about 90 MB for the NT to 560 MB for NSW.</li>
+<li><b>A topographic map.</b> Geoscience Australia’s 1:250&nbsp;000 AUSTopo covers the whole country, state by state. Tasmania and Queensland have more detailed state maps.</li>
+<li><b>Any maps of your own.</b> Imported maps show in CarPlay as well.</li></ol>
+<p>Find the downloads under Offline downloads, and get them over Wi-Fi.</p>
+<h2>What works without a signal?</h2>
+<dl><div><dt>Works offline</dt><dd>Saved maps, your position, track recording, directions in saved states, towns, peaks and reserves</dd></div>
+<div><dt>Needs a signal</dt><dd>New weather, tides and fuel prices, and any map you haven’t saved</dd></div></dl>
+<h2>Can CarPlay show topographic maps?</h2>
+<p>Yes. In BushPilot you can switch between the street map, a topographic map and your own maps on the car’s screen, with directions drawn over the top. Aerial photos stay on the iPhone and iPad.</p>
+<h2>Does it work on any car screen?</h2>
+<p>You need an iPhone with iOS 17 or later and a car or head unit with CarPlay. The map fills whatever screen you have, wide or tall. CarPlay doesn’t run from an iPad, but an <a href="/ipad-without-gps">iPad can sit alongside as a second, bigger map</a>.</p>
+<h2>Is it free?</h2>
+<p>CarPlay, directions and state downloads are part of BushPilot Plus, a subscription with one month free for new subscribers. Online maps, imported maps and track recording on the iPhone are free.</p>
+<p>In remote country, carry a paper map and a way to call for help that doesn’t rely on mobile coverage. Any phone can overheat, break or go flat.</p>""")
+
+IPAD = guide("/ipad-without-gps", """<h1>Using an iPad without GPS for touring</h1>
+<p class="lead">Wi-Fi-only iPads have no GPS, so they lose your position away from town. You can fix that with an iPhone you already have, a separate GPS receiver, or an iPad with cellular.</p>
+<h2>Does my iPad have GPS?</h2>
+<p>iPads sold as “Wi-Fi + Cellular” have GPS, and it works even without a SIM or data plan. Wi-Fi-only iPads don’t. They estimate where they are from nearby Wi-Fi networks, which works in a suburb and fails in the bush.</p>
+<h2>What are the options?</h2>
+<dl><div><dt>Your iPhone, with BushPilot</dt><dd>The iPhone sends its GPS position to the iPad over Bluetooth. There’s nothing extra to buy or charge, and it needs no signal. It works only inside BushPilot, and needs BushPilot Plus.</dd></div>
+<div><dt>A Bluetooth GPS receiver</dt><dd>A small separate unit made to work with iPads. It gives a position to every app, but it’s one more thing to buy and keep charged.</dd></div>
+<div><dt>An iPad with cellular</dt><dd>The simplest if you’re buying a new iPad anyway, but it costs more than the Wi-Fi model.</dd></div></dl>
+<figure><img src="/ipad.webp" width="1400" height="1050" loading="lazy" alt="BushPilot on an iPad: a topographic map of Wilpena Pound with nearby peaks, lookouts and towns"><figcaption class="small">Wilpena Pound, SA, on an iPad. A staged walk.</figcaption></figure>
+<h2>How do I use my iPhone’s GPS on my iPad?</h2>
+<ol><li>Install BushPilot on both.</li>
+<li>On the iPhone, open … then iCloud, iPad and screen, then GPS for an iPad, and turn it on. It shows a code.</li>
+<li>On the iPad, open … then Use an iPhone’s GPS, and type the code. You only do this once.</li></ol>
+<p>After that they find each other whenever they’re close. The iPhone can stay locked in a pocket, or run CarPlay, while the iPad shows the map.</p>
+<h2>Do I need a hotspot?</h2>
+<p>No. The position goes straight from one device to the other over Bluetooth, not through the internet. Save your maps on the iPad before you leave, because it won’t be able to load new ones without a connection.</p>
+<h2>Which iPads work?</h2>
+<p>Any iPad with iPadOS 17 or later. One BushPilot Plus subscription covers the iPhone and iPad if they use the same Apple Account.</p>""")
+
+ABOUT = guide("/about", f"""<h1>BushPilot at a glance</h1>
+<p class="lead">BushPilot is an offline touring map app for Australia. It runs on iPhone, iPad and CarPlay, and shows the country around you as well as the road ahead: peaks, lookouts, towns, reserves, fuel and weather.</p>
+<dl><div><dt>Works on</dt><dd>iPhone (iOS 17 or later), iPad (iPadOS 17 or later) and CarPlay. There’s no Android version</dd></div>
+<div><dt>Available</dt><dd>Coming soon to the App Store</dd></div>
+<div><dt>Covers</dt><dd>All of Australia. Imported maps can be of anywhere</dd></div>
+<div><dt>Cost</dt><dd>Free to use, with an optional subscription called BushPilot Plus. New subscribers get one month free</dd></div>
+<div><dt>Account and ads</dt><dd>None, and no tracking</dd></div>
+<div><dt>Made in</dt><dd>Australia, by an independent developer</dd></div>
+<div><dt>Contact</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div></dl>
+<h2>Who is it for?</h2>
+<p>People on road trips, caravanners, four-wheel drivers and bushwalkers, especially those who go where there’s no mobile coverage.</p>
+<h2>Does it work offline?</h2>
+<p>Yes. Street maps, topographic maps and turn-by-turn directions can be downloaded for each state and territory. New weather, tides and fuel prices need a signal.</p>
+<h2>Which maps does it have?</h2>
+<p>Street and topographic maps based on OpenStreetMap, Geoscience Australia’s 1:250&nbsp;000 AUSTopo, state topographic maps of Tasmania and Queensland, and thousands of free government map sheets. <a href="/maps">See the full list</a>.</p>
+<h2>Can I use my own maps?</h2>
+<p>Yes, and it’s free. BushPilot imports GeoTIFF, GeoPDF, MBTiles and <a href="/ozi-maps-iphone">OziExplorer maps</a>, and you can line up a photo or scan of a paper map yourself. It also reads GPX, KML, KMZ and GeoJSON files.</p>
+<h2>What’s different about it?</h2>
+<ul><li>It names the peaks, gorges, waterfalls and lookouts around you and points to each one.</li>
+<li>Its trip plan shows each town with your arrival time, the weather at that hour, the cheapest fuel where prices are published, and the tide by the sea.</li>
+<li>It shows many parks and Crown reserves at their real boundaries, with their names.</li>
+<li>You can hold a finger on any spot to see its weather, soil, climate and who manages the land.</li>
+<li>An iPhone can <a href="/ipad-without-gps">share its GPS with an iPad</a> that has none.</li></ul>
+<h2>What’s free, and what’s in Plus?</h2>
+<p>Free: online maps, imported maps, track recording, fuel prices on the map, and the peaks, towns and land information.</p>
+<p>BushPilot Plus: turn-by-turn directions, <a href="/offline-maps-carplay">CarPlay</a>, state map downloads, weather, tides, the trip plan, and using an iPhone’s GPS on an iPad.</p>
+<h2>Which states have fuel prices?</h2>
+<p>WA, SA, NSW, the ACT, Tasmania and Victoria. BushPilot shows a price only if it was confirmed in the last 48 hours. Queensland and the NT aren’t included yet.</p>""")
 pages = {
     "index": shell("BushPilot: offline touring maps for Australia, with CarPlay", "Offline topographic and street maps of Australia for iPhone, iPad and CarPlay. For road trips, 4WD touring and walks, with peaks, reserves, fuel and weather.", home, HOME_CSS),
     "support": shell("BushPilot support", "Help with BushPilot: offline directions, track recording, fuel prices, importing maps, using an iPad without GPS, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
     "privacy": shell("BushPilot privacy policy", "BushPilot has no account, no ads and no tracking. What it does with your location and your data, and what it doesn’t.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
     "maps": shell("Topographic maps of Australia for iPhone and CarPlay | BushPilot", "Which topographic maps of Australia work offline in BushPilot: free government maps by state, maps sold separately, and importing GeoTIFF, GeoPDF and OziExplorer.", MAPS, MAPS_CSS, "/maps"),
+    "ozi-maps-iphone": shell("How to use OziExplorer maps on an iPhone or iPad | BushPilot", "Open OziExplorer .map files on an iPhone or iPad: which formats work, how to import them, older AGD66 maps, and what to do with ECW files.", OZI, GUIDE_CSS, "/ozi-maps-iphone"),
+    "offline-maps-carplay": shell("Offline maps in CarPlay for remote Australia | BushPilot", "How to use maps and directions in CarPlay with no mobile signal: what to download first, what works offline, and topographic maps on the car’s screen.", CARPLAY, GUIDE_CSS, "/offline-maps-carplay"),
+    "ipad-without-gps": shell("Using an iPad without GPS for touring | BushPilot", "Wi-Fi-only iPads have no GPS. Three ways to see your position on one, including sharing an iPhone’s GPS over Bluetooth with no mobile signal.", IPAD, GUIDE_CSS, "/ipad-without-gps"),
+    "about": shell("BushPilot at a glance: offline map app for Australia", "What BushPilot is, what it runs on, what works offline, which maps it has, what’s free, and what’s in BushPilot Plus.", ABOUT, GUIDE_CSS, "/about"),
     "404": shell("Page not found", "That page isn’t here.", f'{head()}<main><h1>Off the map</h1><p>There’s no page here. <a href="/">Go to BushPilot’s home page</a></p></main>', TEXT_CSS, "/404"),
 }
 for name, page in pages.items():
@@ -334,4 +439,4 @@ INDEXNOW = "9c45c258c8d9c4fdb29e145c6ca4826f"
 open(f"{here}/public/{INDEXNOW}.txt", "w").write(INDEXNOW)
 open(f"{here}/public/robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: https://bushpilot.app/sitemap.xml\n")
 open(f"{here}/public/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"<url><loc>https://bushpilot.app/{'' if n == 'index' else n}</loc></url>\n" for n in ("index", "maps", "support", "privacy", "terms")) + "</urlset>\n")
+    + "".join(f"<url><loc>https://bushpilot.app/{'' if n == 'index' else n}</loc></url>\n" for n in ("index", "maps", "about", "ozi-maps-iphone", "offline-maps-carplay", "ipad-without-gps", "support", "privacy", "terms")) + "</urlset>\n")
