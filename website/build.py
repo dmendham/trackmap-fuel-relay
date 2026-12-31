@@ -141,7 +141,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div class="text"><h2>Read the landscape as you go</h2><div class="list">
 <div><h3>Know what you’re looking at</h3><p>The nearest peaks, waterfalls, caves and lookouts by name, each with an arrow pointing the way.</p></div>
 <div><h3>Ask “What’s here?”</h3><p>Hold a finger on the map for the weather, tides, soil, climate and who manages the land.</p></div>
-<div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your phone. Or follow a GPX track, or your own track back the way you came.</p></div>
+<div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your iPhone or iPad. Or follow a GPX track, or your own track back the way you came.</p></div>
 </div></div></div></section>
 <section class="band" id="walks"><div class="in plan"><div><h2>Leave the car and follow a track</h2>
 <p class="lead">Touch a walking track to see where it goes, then follow it with turns, distance to go and your position on the map. Going somewhere new? BushPilot can direct you to the start first.</p>
@@ -162,7 +162,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 </ul><div class="cols">
 <div><h3>Good maps built in</h3><p>Street and topographic maps are ready when you open the app. Add Geoscience Australia maps of the whole country, or government sheets for the spot you’re looking at.</p></div>
 <div><h3>Bring your own</h3><p>A farm plan, an old parish map or a map of the world: import GeoTIFF, GeoPDF, OziExplorer and MBTiles files, or line up a photo of a paper map yourself.</p></div>
-<div><h3>There without a signal</h3><p>Downloaded and imported maps stay on your phone, along with street maps for each state.</p></div>
+<div><h3>There without a signal</h3><p>Downloaded and imported maps stay on your iPhone or iPad, along with street maps for each state.</p></div>
 <div><h3>Fuel and charging</h3><p>Fuel prices in WA, SA, NSW, the ACT, Tasmania and Victoria, and EV chargers around Australia.</p></div>
 <div><h3>The road ahead</h3><p>Weather for when you’ll reach each town, plus known gates and NSW park closures along your route.</p></div>
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
@@ -225,7 +225,7 @@ MAPS = f"""{head()}<main>
 </div>
 {shot("map-state", "Tasmania’s topographic map at Cradle Mountain", 1214, 560)}</div></section>
 <section class="band here" id="here"><div class="in with"><div><h2>Free sheets for the spot you touch</h2>
-<p class="lead">Hold a finger on the map, open “What’s here?” and choose Maps to download. BushPilot lists the government map sheets that cover that spot. They come straight from the publisher to your phone, already in position. Adding them is part of BushPilot Plus.</p>
+<p class="lead">Hold a finger on the map, open “What’s here?” and choose Maps to download. BushPilot lists the government map sheets that cover that spot. They come straight from the publisher to your iPhone or iPad, already in position. Adding them is part of BushPilot Plus.</p>
 {rows(
 ("NSW and the ACT", "1:25&nbsp;000, 1:50&nbsp;000 and 1:100&nbsp;000 sheets, about 1,100 in all. The most detailed ones cover the more settled parts of the state.", '<a href="https://portal.spatial.nsw.gov.au">NSW Spatial Services</a>'),
 ("Queensland", "QTopo sheets at 1:25&nbsp;000, 1:50&nbsp;000 and 1:100&nbsp;000, where the state publishes them.", '<a href="https://qtopo.information.qld.gov.au/">QTopo</a>, State of Queensland'),
