@@ -130,7 +130,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <ul class="ticks"><li>It works over Bluetooth, so you need no signal, hotspot or extra gadget.</li>
 <li>Type a code once. After that, they find each other whenever they’re close.</li>
 <li>Leave the iPhone locked in your pocket or running CarPlay while you use the iPad.</li></ul>
-<p class="note">You need BushPilot on both, and the iPad needs iPadOS 17 or later. Save your maps on the iPad before you go. Sharing GPS and importing your own maps are free; downloading maps needs Plus.</p></div>
+<p class="note">You need BushPilot on both, and the iPad needs iPadOS 17 or later. Save your maps on the iPad before you go. Using your iPhone’s GPS is part of BushPilot Plus, and one subscription covers both devices if they use the same Apple Account.</p></div>
 <figure><img src="/ipad.webp" width="1400" height="1050" loading="lazy" alt="BushPilot on an iPad: walking beside Wilpena Pound on a topographic map, with nearby peaks, lookouts and towns"><figcaption class="small">Wilpena Pound, SA, on an iPad. A staged walk.</figcaption></figure></div></section>
 <section class="band" id="plan"><div class="in plan"><div><h2>A trip plan that knows when you’ll get there</h2>
 <p class="lead">Pick a destination and BushPilot lists the towns on the way. Each one shows when you’ll arrive, the weather at that hour and the cheapest fuel in town, where prices are published. By the sea, it shows the tide too.</p>
@@ -174,7 +174,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
 <section class="band" id="plus"><div class="in"><h2>Start free. Add Plus when you travel.</h2><div class="price">
 <div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks, places and imported maps</li><li>Peaks, towns and “What’s here?”</li></ul></div>
-<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal, including along walking tracks</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, and the trip plan</li></ul>
+<div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal, including along walking tracks</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, and the trip plan</li><li>Your iPhone’s GPS on your iPad</li></ul>
 <p style="margin-top:22px">Monthly or yearly, with one month free for new subscribers.</p></div></div>
 <p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
 </main>"""
@@ -302,7 +302,7 @@ Something not working, or a question? Email us and say which iPhone or iPad you 
 - The track has gaps with the phone in a pocket: set Location to Always for BushPilot in the iPhone's Settings.
 - A station shows no fuel price: BushPilot shows a price only if it was confirmed in the last 48 hours.
 - A map won't import: BushPilot reads MBTiles, GeoTIFF, GeoPDF and OziExplorer maps, and pictures you line up yourself. The Maps page lists what works.
-- My iPad doesn't know where it is: most iPads have no GPS. On your iPhone, open … > iCloud, iPad and screen > GPS for an iPad and turn it on. On the iPad, open … > Use an iPhone's GPS and type the code.
+- My iPad doesn't know where it is: most iPads have no GPS. On your iPhone, open … > iCloud, iPad and screen > GPS for an iPad and turn it on. On the iPad, open … > Use an iPhone's GPS and type the code. The iPad needs BushPilot Plus.
 - Change or cancel a subscription: open Settings on your iPhone, tap your name, then Subscriptions.
 # A mistake on the map
 Roads, tracks and gates come mostly from OpenStreetMap, which anyone can correct at openstreetmap.org.
