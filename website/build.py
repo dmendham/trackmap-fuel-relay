@@ -226,8 +226,8 @@ def rows(*items):
 
 MAPS = f"""{head()}<main>
 <section class="band top"><div class="in"><h1>The maps, and where they come from</h1>
-<p>BushPilot opens with maps of the whole country. You can add free government maps from inside the app, bring maps you’ve bought elsewhere, or line up a photo of a paper one.</p>
-<nav class="jump" aria-label="On this page"><a href="#included">In the app</a><a href="#here">From “What’s here?”</a><a href="#buy">Sold separately</a><a href="#import">Any other map</a><a href="#overlays">Overlays</a><a href="#walks">Walking tracks</a></nav></div></section>
+<p>BushPilot opens with maps of the whole country. You can add free government maps from inside the app, bring maps you’ve downloaded or bought elsewhere, or line up a photo of a paper one.</p>
+<nav class="jump" aria-label="On this page"><a href="#included">In the app</a><a href="#here">From “What’s here?”</a><a href="#buy">From other publishers</a><a href="#import">Any other map</a><a href="#overlays">Overlays</a><a href="#walks">Walking tracks</a></nav></div></section>
 <section class="band" id="included"><div class="in with"><div><h2>Ready when you open the app</h2>
 <p class="lead">These three show wherever you have a signal, with nothing to set up.</p>
 {rows(
@@ -251,11 +251,11 @@ MAPS = f"""{head()}<main>
 ("National 1:50&nbsp;000 and 1:100&nbsp;000", "About 4,100 scanned sheets from around Australia. They’re full of detail, but many are decades old, so roads and tracks may have changed.", "Geoscience Australia"),
 ("National 1:1&nbsp;000&nbsp;000", "49 sheets covering all of Australia, for seeing how the country fits together.", "Geoscience Australia"))}</div>
 {shot("map-detail", "A 1:25 000 NSW map of Katoomba and the Three Sisters", 1214, 560, LAZY)}</div></section>
-<section class="band" id="buy"><div class="in"><h2>Maps you can buy separately</h2>
-<p class="lead">These come from their own publishers, not from us, and we earn nothing from the links. Buy the digital file, save it to your iPhone or iPad, then import it. Importing is free.</p>
+<section class="band" id="buy"><div class="in"><h2>Maps to get separately, some of them free</h2>
+<p class="lead">These come from their own publishers, not from us, and we earn nothing from the links. Get the digital file, save it to your iPhone or iPad, then import it. Importing is free.</p>
 {rows(
+("Victoria: Vicmap", "<strong>Many are free to download.</strong> More than 10,000 topographic maps of the state, from 1:25&nbsp;000 to 1:100&nbsp;000. Choose the digital version, which is a GeoPDF, and it imports straight into position.", '<a href="https://vicmaptopo.land.vic.gov.au/">Vicmap Topographic Maps Online</a><br><a href="https://www.land.vic.gov.au/maps-and-spatial/maps/how-to-access-a-map">How to choose a map</a>'),
 ("Tasmania: TASMAP", "Digital maps at scales from 1:25&nbsp;000 to 1:500&nbsp;000, plus national park and walking maps. Each purchase includes a GeoTIFF and a GeoPDF; either can be imported.", '<a href="https://tasmapshop.au">TASMAP shop</a><br><a href="https://tasmapshop.au/collections/1-25-0000-topographic-cadastral-maps">1:25&nbsp;000 maps</a><br><a href="https://tasmapshop.au/collections/national-park-walk-recreation">Park and walking maps</a>'),
-("Victoria: Vicmap", "More than 10,000 topographic maps of the state, or make your own for any spot in Victoria. Choose the digital version, which is a GeoPDF.", '<a href="https://vicmaptopo.land.vic.gov.au/">Vicmap Topographic Maps Online</a><br><a href="https://www.land.vic.gov.au/maps-and-spatial/maps/how-to-access-a-map">How to choose a map</a>'),
 ("South Australia: Mapland", "1:50&nbsp;000 topographic maps of the farming and settled areas. Ask which digital formats they offer before you buy.", '<a href="https://www.environment.sa.gov.au/topics/science/mapland/maps/topographic-cadastral">Mapland topographic maps</a>'))}
 <p class="after">Some maps are sold only for use inside another company’s app, such as ExplorOz’s EOTopo in its Traveller app. Those can’t be brought into BushPilot, so check that you’ll get a file in one of the formats below.</p></div></section>
 <section class="band dark" id="import"><div class="in"><h2>Any other map, if the format fits</h2>
@@ -469,7 +469,7 @@ pages = {
     "support": shell("BushPilot support", "Help with BushPilot: offline directions, track recording, fuel prices, importing maps, using an iPad without GPS, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
     "privacy": shell("BushPilot privacy policy", "BushPilot has no account, no ads and no tracking. What it does with your location and your data, and what it doesn’t.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
-    "maps": shell("Topographic maps of Australia for iPhone and CarPlay | BushPilot", "Which topographic maps of Australia work offline in BushPilot: free government maps by state, maps sold separately, and importing GeoTIFF, GeoPDF and OziExplorer.", MAPS, MAPS_CSS, "/maps"),
+    "maps": shell("Topographic maps of Australia for iPhone and CarPlay | BushPilot", "Which topographic maps of Australia work offline in BushPilot: free government maps by state, free Vicmap downloads for Victoria, and importing GeoTIFF, GeoPDF and OziExplorer.", MAPS, MAPS_CSS, "/maps"),
     "ozi-maps-iphone": shell("How to use OziExplorer maps on an iPhone or iPad | BushPilot", "Open OziExplorer .map files on an iPhone or iPad: which formats work, how to import them, older AGD66 maps, and what to do with ECW files.", OZI, GUIDE_CSS, "/ozi-maps-iphone"),
     "offline-maps-carplay": shell("Offline maps in CarPlay for remote Australia | BushPilot", "How to use maps and directions in CarPlay with no mobile signal: what to download first, what works offline, and topographic maps on the car’s screen.", CARPLAY, GUIDE_CSS, "/offline-maps-carplay"),
     "ipad-without-gps": shell("Using an iPad without GPS for touring | BushPilot", "Wi-Fi-only iPads have no GPS. Three ways to see your position on one, including sharing an iPhone’s GPS over Bluetooth with no mobile signal.", IPAD, GUIDE_CSS, "/ipad-without-gps"),
