@@ -135,7 +135,7 @@ LAZY = ' loading="lazy"'
 home = f"""<div class="hero">{SCENE}{head()}
 <div class="pitch"><div class="words"><h1>See what’s over the next ridge</h1>
 <p>Most maps give you a line to follow. BushPilot is an offline touring map app that names the peaks, lookouts, towns and public land around you, and tells you about any spot you touch, even when the signal runs out.</p>
-<p>For road trips, caravanning, 4WD touring and bushwalks in Australia.</p>
+<p><strong>It’s about the journey, not just the destination.</strong> Made for road trips, caravanning, 4WD touring and bushwalks in Australia.</p>
 <span class="soon">Coming soon to iPhone, iPad and CarPlay</span></div>
 {shot("phone-map", "BushPilot on an iPhone: a topographic map around Thredbo, with arrows to nearby peaks and towns")}</div></div>
 <main>
