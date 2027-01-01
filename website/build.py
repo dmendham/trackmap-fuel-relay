@@ -61,7 +61,7 @@ figcaption{margin-top:12px;opacity:.85}
 .sage{background:#e3ead0}.ticks{padding-left:20px;margin:18px 0}.ticks li{margin:9px 0}
 .land{background:#e3ead0}.land .in{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center}
 .note{border-left:4px solid var(--mid);padding-left:16px;margin-top:28px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 4vw;margin-top:36px}
+.cols.four{margin-top:36px}@media(min-width:1000px){.cols.four{grid-template-columns:repeat(4,1fr)!important}}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 4vw;margin-top:36px}
 .cols>div{border-top:4px solid var(--mid);padding-top:16px}
 .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:36px;border-radius:26px;overflow:hidden}
 .price>div{padding:clamp(24px,3.4vw,44px)}.price ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
@@ -167,8 +167,10 @@ home = f"""<div class="hero">{SCENE}{head()}
 </ul><div class="cols">
 <div><h3>Good maps built in</h3><p>Street and topographic maps are ready when you open the app. Add Geoscience Australia maps of the whole country, or government sheets for the spot you’re looking at.</p></div>
 <div><h3>Bring your own</h3><p>A farm plan, an old parish map or a map of the world: import GeoTIFF, GeoPDF, OziExplorer and MBTiles files, or line up a photo of a paper map yourself.</p></div>
-<div><h3>Offline maps, no signal needed</h3><p>Downloaded and imported maps stay on your iPhone or iPad, along with street maps for each state.</p></div>
+<div><h3>Offline maps, no signal needed</h3><p>Maps you import stay on your iPhone or iPad and work offline for free, with no subscription. Add street maps by state with Plus.</p></div>
+</div><div class="cols four">
 <div><h3>Fuel and charging</h3><p>Fuel prices in WA, SA, NSW, the ACT, Tasmania and Victoria, and EV chargers around Australia.</p></div>
+<div><h3>Campsites</h3><p>More than 9,000 campsites and caravan parks from OpenStreetMap. Search for “campsite” to find those nearby, even offline once the place list has downloaded. No reviews or bookings, so check a site is open first.</p></div>
 <div><h3>The road ahead</h3><p>Weather for when you’ll reach each town, plus known gates and NSW park closures along your route.</p></div>
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
 </div></div></section>
@@ -178,7 +180,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <p class="lead">Hold a finger on one to see what it is and who manages it. It’s an easy way to notice the little reserve by the river that you’d otherwise drive straight past.</p>
 <p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
 <section class="band" id="plus"><div class="in"><h2>Start free. Add Plus when you travel.</h2><div class="price">
-<div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks, places and imported maps</li><li>Peaks, towns and “What’s here?”: soil, climate and who manages the land</li></ul></div>
+<div class="free"><h3>Free</h3><ul><li>Online street and topographic maps</li><li>Fuel prices on the map</li><li>Track recording</li><li>Your own tracks and places</li><li>Maps you import, online or offline</li><li>Campsites, and searching for places</li><li>Peaks, towns and “What’s here?”: soil, climate and who manages the land</li></ul></div>
 <div class="plus"><h3>BushPilot Plus</h3><ul><li>Turn-by-turn directions, with or without a signal, including along walking tracks</li><li>CarPlay</li><li>Maps to download by state</li><li>Weather, tides, and the trip plan</li><li>Your iPhone’s GPS on your iPad</li></ul>
 <p style="margin-top:22px">Monthly or yearly, with one month free for new subscribers.</p></div></div>
 <p style="margin-top:26px">No account, no ads and no tracking. Your location is only used to give you the features you use: we don’t keep it, see it or sell it. <a href="/privacy">How BushPilot handles your data</a></p></div></section>
@@ -366,7 +368,7 @@ CARPLAY = guide("/offline-maps-carplay", """<h1>Offline maps in CarPlay for remo
 <h2>Does it work on any car screen?</h2>
 <p>You need an iPhone with iOS 17 or later and a car or head unit with CarPlay. The map fills whatever screen you have, wide or tall. CarPlay doesn’t run from an iPad, but an <a href="/ipad-without-gps">iPad can sit alongside as a second, bigger map</a>.</p>
 <h2>Is it free?</h2>
-<p>CarPlay, directions and state downloads are part of BushPilot Plus, a subscription with one month free for new subscribers. Online maps, imported maps and track recording on the iPhone are free.</p>
+<p>CarPlay, directions and state downloads are part of BushPilot Plus, a subscription with one month free for new subscribers. Online maps and track recording on the iPhone are free, and so are maps you import, which work offline without a subscription.</p>
 <p>In remote country, carry a paper map and a way to call for help that doesn’t rely on mobile coverage. Any phone can overheat, break or go flat.</p>""")
 
 IPAD = guide("/ipad-without-gps", """<h1>Using an iPad without GPS for touring</h1>
@@ -411,8 +413,10 @@ ABOUT = guide("/about", f"""<h1>BushPilot at a glance</h1>
 <li>It shows many parks and Crown reserves at their real boundaries, with their names.</li>
 <li>You can hold a finger on any spot to see its weather, soil, climate and who manages the land.</li>
 <li>An iPhone can <a href="/ipad-without-gps">share its GPS with an iPad</a> that has none.</li></ul>
+<h2>Does it show campsites?</h2>
+<p>Yes. Campsites and caravan parks from OpenStreetMap are on the street map, and you can search for them, with no signal too once the place list has downloaded. BushPilot doesn’t have reviews, ratings or bookings.</p>
 <h2>What’s free, and what’s in Plus?</h2>
-<p>Free: online maps, imported maps, track recording, fuel prices on the map, and the peaks, towns and land information.</p>
+<p>Free: online maps, maps you import (which also work offline), track recording, fuel prices on the map, campsites, and the peaks, towns and land information.</p>
 <p>BushPilot Plus: turn-by-turn directions, <a href="/offline-maps-carplay">CarPlay</a>, state map downloads, weather, tides, the trip plan, and using an iPhone’s GPS on an iPad.</p>
 <h2>Which states have fuel prices?</h2>
 <p>WA, SA, NSW, the ACT, Tasmania and Victoria. BushPilot shows a price only if it was confirmed in the last 48 hours. Queensland and the NT aren’t included yet.</p>""")
