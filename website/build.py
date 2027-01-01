@@ -93,9 +93,21 @@ SCENE = f"""<svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidY
 <g transform="translate(690 560) rotate(-10) scale(.24)">{EAGLE}</g></svg>"""
 NAV = '<a href="/#carplay">CarPlay</a><a class="wide" href="/#plan">Trip plan</a><a class="wide" href="/#walks">Walks</a><a href="/maps">Maps</a><a href="/#plus">What’s free</a><a href="/support">Support</a>'
 
-# Tells search engines the site's name. The app's own details go in once it's in the App Store.
+# Tells search engines the site's name and what the app does. The price of Plus and the App Store link go in once it's there.
 SITE = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "BushPilot",
-    "alternateName": "BushPilot: Offline Explorer", "url": "https://bushpilot.app/", "inLanguage": "en-AU"}) + "</script>"
+    "alternateName": "BushPilot: Offline Explorer", "url": "https://bushpilot.app/", "inLanguage": "en-AU",
+    "about": {"@type": "MobileApplication", "name": "BushPilot", "url": "https://bushpilot.app/",
+        "description": "An offline touring map app for Australia that names the peaks, lookouts, towns and public land around you.",
+        "operatingSystem": "iOS 17 or later, iPadOS 17 or later", "applicationCategory": "TravelApplication",
+        "featureList": ["Names nearby peaks, lookouts, waterfalls, caves and gorges, with the distance and direction to each, offline",
+            "Shows the nearest towns, with distance and direction, offline",
+            "Nature and reserves overlay: national parks, forests, stock reserves and Crown reserves, named at their boundaries",
+            "What's here: land tenure, soil and climate for any spot in Australia, offline",
+            "Full-screen topographic and street maps in CarPlay",
+            "Trip plan with arrival time, weather, fuel prices and tides for each town",
+            "Turn-by-turn directions without a mobile signal",
+            "Imports GeoTIFF, GeoPDF, OziExplorer and MBTiles maps",
+            "Shares an iPhone's GPS with an iPad over Bluetooth"]}}) + "</script>"
 
 def shell(title, about, body, extra="", path="/"):
     return f"""<!DOCTYPE html>
@@ -107,7 +119,7 @@ def shell(title, about, body, extra="", path="/"):
 <meta property="og:type" content="website"><meta property="og:site_name" content="BushPilot"><meta property="og:locale" content="en_AU"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BushPilot: an eagle over desert ranges"><meta property="og:image" content="https://bushpilot.app/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#e9a03a">
 {SITE if path == '/' else ''}<style>{CSS}{extra}</style></head><body>
 {body}
-<footer class="band dark"><div class="in"><nav><a href="/about">About</a><a href="/ozi-maps-iphone">OziExplorer maps</a><a href="/offline-maps-carplay">Offline CarPlay</a><a href="/ipad-without-gps">iPads without GPS</a></nav><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
+<footer class="band dark"><div class="in"><nav><a href="/about">About</a><a href="/whats-around-me">What’s around you</a><a href="/ozi-maps-iphone">OziExplorer maps</a><a href="/offline-maps-carplay">Offline CarPlay</a><a href="/ipad-without-gps">iPads without GPS</a></nav><nav><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>
 <p class="small">Maps and data in the pictures: AUSTopo, the 1:1&nbsp;000&nbsp;000 map and the Alice Springs sheet (CC BY) © Commonwealth of Australia (Geoscience Australia). NSW 1:25 000 map © State of New South Wales (Spatial Services). Tasmanian map from theLIST © State of Tasmania (CC BY 3.0 AU). Land tenure: ABARES. Reserves: NSW Crown Lands and NSW National Parks and Wildlife Service, which also supplies the walking track. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless shown. Street map: OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Topo map: © OpenTopoMap (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Weather: Apple Weather. Tides: WorldTides, not for navigation. Fuel prices: NSW FuelCheck, on the day of the picture. No publisher or government endorses BushPilot. BushPilot shows general information: check official sources, and obey road signs and closures.</p>
 <p class="small">Apple, iPhone, iPad and CarPlay are trademarks of Apple Inc., registered in the US and other countries. App Store is a service mark of Apple Inc.</p></div></footer>
 </body></html>
@@ -122,8 +134,8 @@ LAZY = ' loading="lazy"'
 
 home = f"""<div class="hero">{SCENE}{head()}
 <div class="pitch"><div class="words"><h1>See what’s over the next ridge</h1>
-<p>Most maps give you a line to follow. BushPilot shows you the country you’re travelling through: the peaks, gorges and lookouts around you, the towns nearby, and what’s at any spot you touch, even when the signal runs out.</p>
-<p>Offline maps of Australia for road trips, caravanning, 4WD touring and bushwalks.</p>
+<p>Most maps give you a line to follow. BushPilot is an offline touring map app that names the peaks, lookouts, towns and public land around you, and tells you about any spot you touch, even when the signal runs out.</p>
+<p>For road trips, caravanning, 4WD touring and bushwalks in Australia.</p>
 <span class="soon">Coming soon to iPhone, iPad and CarPlay</span></div>
 {shot("phone-map", "BushPilot on an iPhone: a topographic map around Thredbo, with arrows to nearby peaks and towns")}</div></div>
 <main>
@@ -144,8 +156,8 @@ home = f"""<div class="hero">{SCENE}{head()}
 {shot("phone-plan", "The trip plan on an iPhone: arrival time, weather, cheapest fuel and tide for Woolgoolga, Tucabia and Maclean", 1431, lazy=LAZY)}</div></section>
 <section class="band dark"><div class="in two">{shot("phone-directions", "Directions drawn over the topographic map near Thredbo")}{shot("phone-here", "What’s here: the next 12 hours of weather and the land tenure for a spot on the map")}
 <div class="text"><h2>Read the landscape as you go</h2><div class="list">
-<div><h3>Know what you’re looking at</h3><p>The nearest peaks, waterfalls, caves and lookouts by name, each with an arrow pointing the way.</p></div>
-<div><h3>Ask “What’s here?”</h3><p>Hold a finger on the map for the weather, tides, soil, climate and who manages the land.</p></div>
+<div><h3>Names the peaks, lookouts and waterfalls around you</h3><p>The nearest landmarks and towns, each with its distance and an arrow pointing the way. Free, with no signal needed. <a href="/whats-around-me">What’s around you</a></p></div>
+<div><h3>Touch anywhere to ask “What’s here?”</h3><p>See who holds the land, the soil and the climate at any spot in Australia, plus the weather and tides with Plus.</p></div>
 <div><h3>Directions without a signal</h3><p>Download a state and get spoken, turn-by-turn directions worked out on your iPhone or iPad. Or follow a GPX track, or your own track back the way you came.</p></div>
 </div></div></div></section>
 <section class="band" id="walks"><div class="in plan"><div><h2>Leave the car and follow a track</h2>
@@ -175,7 +187,7 @@ home = f"""<div class="hero">{SCENE}{head()}
 <div><h3>Every trip recorded</h3><p>Tracks save themselves when you stop, sync through your own iCloud, and export as GPX.</p></div>
 </div></div></section>
 <section class="band land" id="land"><div class="in">{shot("phone-land", "The Nature and reserves overlay near Nundle, NSW: Ben Halls Gap National Park and Nature Reserve, The Hanging Rock Reserve and Sheeba Dam Reserve coloured and named on a topographic map", 1431, lazy=LAZY)}
-<div><h2>Find the public land worth exploring</h2>
+<div><h2>Find national parks, reserves and Crown land to explore</h2>
 <p class="lead">Turn on the Nature and reserves overlay and many of Australia’s national parks, nature reserves, public forests and Crown reserves stand out in colour, named and drawn at their real boundaries. Nothing else gets in the way.</p>
 <p class="lead">Hold a finger on one to see what it is and who manages it. It’s an easy way to notice the little reserve by the river that you’d otherwise drive straight past.</p>
 <p class="note">Being on the map doesn’t mean it’s open. Some Crown land is leased, fenced or closed, so check with whoever manages it before you go in.</p></div></div></section>
@@ -318,10 +330,10 @@ contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
 PRIVACY = open(app + "/Privacy.txt").read()
 def doc(src): return f"{head()}<main>{text(src)}</main>"
 GUIDE_CSS = TEXT_CSS + """main .lead{font-size:20px;margin:0 0 8px}main ol{padding-left:24px}main figure{margin:32px 0}main figure>img{border:9px solid #1b0f0b;border-radius:24px;width:100%}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:26px;justify-content:center}.pair figure{margin:26px 0 8px}.pair .phone{border-width:7px;border-radius:34px}.pair .phone img{border-radius:27px;width:100%}.pair figcaption{text-align:center;font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:26px;justify-content:center}.pair figure{margin:26px 0 8px}.pair .phone{border-width:7px;border-radius:34px}.pair .phone img{border-radius:27px;width:100%}.pair.one{grid-template-columns:minmax(0,250px)}.pair figcaption{text-align:center;font-weight:600}
 main dl{margin:20px 0;border-top:1px solid #2a171233}main dl div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid #2a171233}main dt{font-weight:700}main dd{margin:0}
 .more{margin-top:52px;padding:24px 26px;background:#fdeed3;border-radius:18px}.more h2{margin-top:0}@media(max-width:560px){main dl div{grid-template-columns:minmax(0,1fr)}.pair{gap:14px}}"""
-GUIDES = [("/ozi-maps-iphone", "Using OziExplorer maps on an iPhone or iPad"), ("/offline-maps-carplay", "Offline maps in CarPlay for remote Australia"),
+GUIDES = [("/whats-around-me", "What’s around you: peaks, lookouts and public land"), ("/ozi-maps-iphone", "Using OziExplorer maps on an iPhone or iPad"), ("/offline-maps-carplay", "Offline maps in CarPlay for remote Australia"),
           ("/ipad-without-gps", "Using an iPad without GPS for touring"), ("/about", "BushPilot at a glance")]
 def guide(path, body):
     more = "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in GUIDES if u != path)
@@ -390,8 +402,40 @@ IPAD = guide("/ipad-without-gps", """<h1>Using an iPad without GPS for touring</
 <h2>Which iPads work?</h2>
 <p>Any iPad with iPadOS 17 or later. One BushPilot Plus subscription covers the iPhone and iPad if they use the same Apple Account.</p>""")
 
+AROUND = guide("/whats-around-me", f"""<h1>What mountain is that? Peaks, lookouts and public land around you</h1>
+<p class="lead">BushPilot names the peaks, lookouts, waterfalls, towns and public land around you, anywhere in Australia, on an iPhone or iPad. It’s free, and it works with no mobile signal because the names and boundaries are stored in the app.</p>
+<div class="pair"><figure>{shot("phone-map", "BushPilot near Thredbo: cards name Mt Kościuszko, 7 km north-west, other nearby peaks and the nearest towns, each with an arrow pointing to it", lazy=LAZY)}<figcaption>Peaks and towns nearby</figcaption></figure>
+<figure>{shot("phone-here", "What’s here in BushPilot: the weather and land tenure for a spot in the Snowy Mountains", lazy=LAZY)}<figcaption>What’s at any spot</figcaption></figure></div>
+<h2>What’s that mountain I can see?</h2>
+<p>Cards above the map name the peaks and other landmarks near you, each with its distance and an arrow pointing to it. Look along the arrow to match the name to the mountain. Touch a card to see it on the map. BushPilot works from your position and the map, not the camera.</p>
+<h2>What lookouts and waterfalls are near me?</h2>
+<p>The same cards show them. BushPilot has about 23,000 named natural features from OpenStreetMap, including more than 16,000 peaks, 3,900 lookouts and 1,500 waterfalls, as well as caves, gorges, capes and islands. Well-known places are shown from further away, so a famous gorge isn’t hidden by the small hill beside you.</p>
+<h2>What town is nearby, and how far is it?</h2>
+<p>A second row of cards shows the nearest towns with their distance and direction. About 8,400 Australian cities, towns and small localities are built in. Distances are in a straight line. With BushPilot Plus, the <a href="/#plan">trip plan</a> shows when you’ll reach each town on your route.</p>
+<h2>Is this public land, and who manages it?</h2>
+<p>Turn on the Nature and reserves overlay to see national parks, nature reserves, state forests, travelling stock reserves and Crown reserves in colour, with their names and boundaries. Hold a finger on one to see what it’s for and, where it’s published, who manages it.</p>
+<div class="pair one"><figure>{shot("phone-land", "The Nature and reserves overlay near Nundle, NSW, with Ben Halls Gap National Park, The Hanging Rock Reserve and Sheeba Dam Reserve named on a topographic map", 1431, lazy=LAZY)}<figcaption>Parks and reserves near Nundle, NSW</figcaption></figure></div>
+<p>How much it shows depends on what each state publishes:</p>
+<ul><li>Victoria, Queensland and Tasmania: parks, forests and Crown reserves.</li>
+<li>NSW: parks, travelling stock reserves and Crown reserves managed by councils.</li>
+<li>NT: parks and stock routes.</li>
+<li>SA, WA and the ACT: parks and conservation reserves.</li></ul>
+<p>Public land isn’t always open to the public. Some is leased, fenced or closed, so check with whoever manages it before you go in.</p>
+<h2>What can I find out about any spot on the map?</h2>
+<p>Hold a finger on the map to open “What’s here?”. It shows:</p>
+<ul><li><strong>Who holds the land:</strong> freehold, pastoral lease, national park, Indigenous land and so on, with a note about access.</li>
+<li><strong>The soil:</strong> its type, texture, depth and pH.</li>
+<li><strong>The climate:</strong> average rain and temperature for each month.</li>
+<li><strong>Maps to download:</strong> government map sheets that cover the spot.</li>
+<li><strong>Weather and tides:</strong> the next 12 hours, and high and low tides near the coast. These are part of BushPilot Plus and need a signal.</li></ul>
+<p>Soil, climate and land tenure come from national datasets and are estimates for the area, not measurements at that exact spot.</p>
+<h2>Does it work without a signal?</h2>
+<p>Yes. The peaks, lookouts, towns, reserves, soil, climate and land tenure are all stored in the app. To see the map itself offline, <a href="/maps">import your own map</a>, which is free, or download maps by state with BushPilot Plus.</p>
+<h2>Where does the information come from?</h2>
+<p>Peaks, lookouts, waterfalls and towns: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Parks and reserves: state and territory governments. Land tenure: ABARES. Soil: the Soil and Landscape Grid of Australia, from CSIRO and TERN. The <a href="/maps#overlays">Maps page</a> has more about the overlays.</p>""")
+
 ABOUT = guide("/about", f"""<h1>BushPilot at a glance</h1>
-<p class="lead">BushPilot is an offline touring map app for Australia. It runs on iPhone, iPad and CarPlay, and shows the country around you as well as the road ahead: peaks, lookouts, towns, reserves, fuel and weather.</p>
+<p class="lead">BushPilot is an offline touring map app for Australia that names the peaks, lookouts, towns and public land around you. It runs on iPhone, iPad and CarPlay, with topographic maps, directions, fuel prices and weather for the road ahead.</p>
 <dl><div><dt>Works on</dt><dd>iPhone (iOS 17 or later), iPad (iPadOS 17 or later) and CarPlay. There’s no Android version</dd></div>
 <div><dt>Available</dt><dd>Coming soon to the App Store</dd></div>
 <div><dt>Covers</dt><dd>All of Australia. Imported maps can be of anywhere</dd></div>
@@ -408,7 +452,7 @@ ABOUT = guide("/about", f"""<h1>BushPilot at a glance</h1>
 <h2>Can I use my own maps?</h2>
 <p>Yes, and it’s free. BushPilot imports GeoTIFF, GeoPDF, MBTiles and <a href="/ozi-maps-iphone">OziExplorer maps</a>, and you can line up a photo or scan of a paper map yourself. It also reads GPX, KML, KMZ and GeoJSON files.</p>
 <h2>What’s different about it?</h2>
-<ul><li>It names the peaks, gorges, waterfalls and lookouts around you and points to each one.</li>
+<ul><li>It <a href="/whats-around-me">names the peaks, gorges, waterfalls and lookouts around you</a> and points to each one, with no signal.</li>
 <li>Its trip plan shows each town with your arrival time, the weather at that hour, the cheapest fuel where prices are published, and the tide by the sea.</li>
 <li>It shows many parks and Crown reserves at their real boundaries, with their names.</li>
 <li>You can hold a finger on any spot to see its weather, soil, climate and who manages the land.</li>
@@ -421,7 +465,7 @@ ABOUT = guide("/about", f"""<h1>BushPilot at a glance</h1>
 <h2>Which states have fuel prices?</h2>
 <p>WA, SA, NSW, the ACT, Tasmania and Victoria. BushPilot shows a price only if it was confirmed in the last 48 hours. Queensland and the NT aren’t included yet.</p>""")
 pages = {
-    "index": shell("BushPilot: offline touring maps for Australia, with CarPlay", "Offline topographic and street maps of Australia for iPhone, iPad and CarPlay. For road trips, 4WD touring and walks, with peaks, reserves, fuel and weather.", home, HOME_CSS),
+    "index": shell("BushPilot: offline touring maps for Australia, with CarPlay", "An offline touring map app for Australia that names the peaks, lookouts, towns and public land around you. Topographic maps and directions for iPhone, iPad and CarPlay.", home, HOME_CSS),
     "support": shell("BushPilot support", "Help with BushPilot: offline directions, track recording, fuel prices, importing maps, using an iPad without GPS, and how to contact us.", doc(SUPPORT).replace("<p>&lt;&lt;EMAIL&gt;&gt;</p>", contact), TEXT_CSS, "/support"),
     "privacy": shell("BushPilot privacy policy", "BushPilot has no account, no ads and no tracking. What it does with your location and your data, and what it doesn’t.", doc(PRIVACY).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/privacy"),
     "terms": shell("BushPilot terms of use", "The terms for using BushPilot.", doc(open(app + "/Terms.txt").read()).replace("</main>", "<h2>Contact</h2>" + contact + "</main>"), TEXT_CSS, "/terms"),
@@ -429,6 +473,7 @@ pages = {
     "ozi-maps-iphone": shell("How to use OziExplorer maps on an iPhone or iPad | BushPilot", "Open OziExplorer .map files on an iPhone or iPad: which formats work, how to import them, older AGD66 maps, and what to do with ECW files.", OZI, GUIDE_CSS, "/ozi-maps-iphone"),
     "offline-maps-carplay": shell("Offline maps in CarPlay for remote Australia | BushPilot", "How to use maps and directions in CarPlay with no mobile signal: what to download first, what works offline, and topographic maps on the car’s screen.", CARPLAY, GUIDE_CSS, "/offline-maps-carplay"),
     "ipad-without-gps": shell("Using an iPad without GPS for touring | BushPilot", "Wi-Fi-only iPads have no GPS. Three ways to see your position on one, including sharing an iPhone’s GPS over Bluetooth with no mobile signal.", IPAD, GUIDE_CSS, "/ipad-without-gps"),
+    "whats-around-me": shell("What mountain is that? Peaks, lookouts and public land near you | BushPilot", "Find the names of the peaks, lookouts, waterfalls, towns and public land around you in Australia, free and with no mobile signal, on an iPhone or iPad.", AROUND, GUIDE_CSS, "/whats-around-me"),
     "about": shell("BushPilot at a glance: offline map app for Australia", "What BushPilot is, what it runs on, what works offline, which maps it has, what’s free, and what’s in BushPilot Plus.", ABOUT, GUIDE_CSS, "/about"),
     "404": shell("Page not found", "That page isn’t here.", f'{head()}<main><h1>Off the map</h1><p>There’s no page here. <a href="/">Go to BushPilot’s home page</a></p></main>', TEXT_CSS, "/404"),
 }
@@ -443,4 +488,4 @@ INDEXNOW = "9c45c258c8d9c4fdb29e145c6ca4826f"
 open(f"{here}/public/{INDEXNOW}.txt", "w").write(INDEXNOW)
 open(f"{here}/public/robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: https://bushpilot.app/sitemap.xml\n")
 open(f"{here}/public/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"<url><loc>https://bushpilot.app/{'' if n == 'index' else n}</loc></url>\n" for n in ("index", "maps", "about", "ozi-maps-iphone", "offline-maps-carplay", "ipad-without-gps", "support", "privacy", "terms")) + "</urlset>\n")
+    + "".join(f"<url><loc>https://bushpilot.app/{'' if n == 'index' else n}</loc></url>\n" for n in ("index", "maps", "whats-around-me", "about", "ozi-maps-iphone", "offline-maps-carplay", "ipad-without-gps", "support", "privacy", "terms")) + "</urlset>\n")
